@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <link href="https://jwvictor.github.io/feed.xml" rel="self" type="application/atom+xml" />
+  <link href="https://jwvictor.github.io/" rel="alternate" type="text/html" />
+  <updated>2018-02-05T20:00:56.000Z</updated>
+  <id>/feed.xml</id>
+  <title type="html">Jason W. Victor</title>
+  <subtitle>Jason Victor makes apps about the things he loves: the Catholic faith, the French language, rap. Before that, a decade of trading systems and two companies sold, to Lime Brokerage and Coinbase.</subtitle>
+  <author><name>Jason W. Victor</name></author>
+  <entry>
+    <title type="html">Introducing Braids.jl</title>
+    <link href="https://jwvictor.github.io/writing/2018/02/05/introducting-braids-jl.html" rel="alternate" type="text/html" title="Introducing Braids.jl" />
+    <published>2018-02-05T20:00:56.000Z</published>
+    <updated>2018-02-05T20:00:56.000Z</updated>
+    <id>/writing/2018/02/05/introducting-braids-jl</id>
+    <author><name>Jason W. Victor</name></author>
+    <category term="writing" />
+    <summary type="html">I'm happy to announce the alpha release of Braids.jl, a braid theory library for Julia.</summary>
+  </entry>
+  <entry>
+    <title type="html">Deep Everything (part I)</title>
+    <link href="https://jwvictor.github.io/writing/2018/01/29/deep-everything-1.html" rel="alternate" type="text/html" title="Deep Everything (part I)" />
+    <published>2018-01-29T23:20:56.000Z</published>
+    <updated>2018-01-29T23:20:56.000Z</updated>
+    <id>/writing/2018/01/29/deep-everything-1</id>
+    <author><name>Jason W. Victor</name></author>
+    <category term="writing" />
+    <summary type="html">Back in the old days of machine learning -- roughly 2005 -- there wasn't much agreement as to which models would ultimately lead us to the AI promised land. There were a variety of competing theories, deeply rooted in the philosophy of machine learning, and academics were fiercely protective of…</summary>
+  </entry>
+</feed>

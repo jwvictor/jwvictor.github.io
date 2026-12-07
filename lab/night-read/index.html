@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<style>[hidden]{display:none!important}.site-back{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a96a2;text-decoration:none;white-space:nowrap}.site-back:hover,.site-back:focus-visible{color:var(--overlay)}
+</style>
+<link rel="stylesheet" href="fonts.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><link rel="icon" href="/favicon.svg">
+<title>Night Read · Jason Victor’s Lab</title>
+<meta name="description" content="Work the overnight shift as a radiologist on four real chest CTs from the LIDC-IDRI archive. An educational simulation, not medical training or advice.">
+<link rel="canonical" href="https://jwvictor.github.io/lab/night-read/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Night Read">
+<meta property="og:description" content="Work the overnight shift as a radiologist on four real chest CTs from the LIDC-IDRI archive. An educational simulation, not medical training or advice.">
+<meta property="og:url" content="https://jwvictor.github.io/lab/night-read/">
+<meta property="og:image" content="https://jwvictor.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Layout: a reading room. Worklist | the image (everything else is dim) | report + attending. One dark world on purpose. */
+:root{
+  --room:#07090b;        /* the dark room */
+  --panel:#0f1317;       /* monitor bezel panels */
+  --panel2:#151a20;
+  --line:#232a32;
+  --ink:#c3cbd3;         /* text */
+  --dim:#6f7b87;
+  --overlay:#d9c27a;     /* PACS corner text, warm phosphor */
+  --you:#5fd3e6;         /* your calipers */
+  --ok:#69c98a; --bad:#e2675d; --warn:#e3a94b;
+  --r1:#ff7a6b; --r2:#7fd0ff; --r3:#ffd166; --r4:#c49bff;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--room);color:var(--ink);font:14px/1.45 var(--sans);margin:0;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto auto 1fr;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.01em;color:#e8e2cf;line-height:1}
+.brand i{color:var(--overlay)}
+.hosp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.clock{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--overlay);font-size:15px}
+.prompt{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#1a1610;border-bottom:1px solid #3a2f1b;color:#f0d9a3;font-size:13.5px;min-height:20px}
+.prompt b{font-weight:600}
+.prompt .dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+main{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;min-height:0}
+/* worklist */
+.wl{border-right:1px solid var(--line);background:var(--panel);overflow:auto;min-height:0}
+.wl h3,.side h3{margin:0;padding:10px 14px 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.study{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:2px}
+.study:disabled{cursor:default;opacity:.45}
+.study.active{background:var(--panel2);box-shadow:inset 3px 0 0 var(--overlay)}
+.study .row1{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.study .desc{font-weight:500}
+.study .ind{font-size:12px;color:var(--dim)}
+.pill{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:1px 6px;border-radius:3px;border:1px solid currentColor}
+.pill.unread{color:var(--warn)} .pill.signed{color:var(--ok)} .pill.ed{color:var(--bad)}
+/* viewer */
+.viewer{position:relative;display:grid;grid-template-rows:auto auto 1fr;min-height:0;background:#000}
+.viewer>.latest{grid-row:1}.viewer>.tools{grid-row:2}.viewer>.stage{grid-row:3}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
+.tool{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:4px 10px;font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+.tool kbd{font-family:var(--mono);color:var(--dim);font-size:10.5px;margin-left:5px}
+.tool.on{border-color:var(--you);color:var(--you)}
+.tool[hidden]{display:none!important}
+.tools .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.stage{position:relative;min-height:0;overflow:hidden;touch-action:none}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.track{position:absolute;right:6px;top:10px;bottom:10px;width:14px;background:#0b0d10;border:1px solid var(--line);border-radius:3px;cursor:ns-resize}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-family:var(--mono);font-size:12px;pointer-events:none}
+.unlock{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#101a1d;border:1px solid var(--you);color:var(--you);font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:6px 14px;border-radius:4px;opacity:0;transition:opacity .4s;pointer-events:none}
+.unlock.show{opacity:1}
+.pulse{animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(227,169,75,.0)}50%{box-shadow:0 0 0 4px rgba(227,169,75,.45)}}
+/* side */
+.side{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
+.report,.chat{overflow:auto;min-height:0}
+.chat{border-top:1px solid var(--line)}
+.rep-body{padding:2px 14px 14px;display:grid;gap:10px}
+.dict{font-family:var(--mono);font-size:12px;line-height:1.55;background:#0a0d10;border:1px solid var(--line);border-radius:4px;padding:10px;white-space:pre-wrap;color:#d6dde4;min-height:90px}
+.finding{display:flex;gap:8px;align-items:center;font-size:13px}
+.finding .n{font-family:var(--mono);color:var(--you)}
+.finding [data-del]{margin-left:auto;background:none;border:0;color:var(--dim);font-size:15px;padding:0 4px}
+.finding .go{flex:1;min-width:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);background:none;border:0;padding:0;text-align:left}
+label.f{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+select{width:100%;background:#0a0d10;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px;font:13px var(--sans)}
+.sign{background:#1f3a2a;border:1px solid #2f6b46;color:#cdf0d8;border-radius:4px;padding:9px;font-weight:600;letter-spacing:.06em}
+.sign:disabled{opacity:.4;cursor:default}
+.primary{background:#2a2414;border:1px solid #6b5626;color:#f3dfae;border-radius:4px;padding:9px 12px;font-weight:600;letter-spacing:.04em}
+.fl{font-size:12px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.fl summary{padding:7px 10px;cursor:pointer;background:var(--panel2);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em}
+.fl table{width:100%;border-collapse:collapse;font-size:11.5px}
+.fl td,.fl th{padding:5px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.fl th{color:var(--dim);font-weight:500}
+.fl p{margin:6px 10px;color:var(--dim);font-size:11px}
+.msg{padding:8px 14px;display:grid;gap:2px}
+.msg .who{font-size:11px;color:var(--dim);font-family:var(--mono)}
+.msg .who b{color:var(--overlay);font-weight:500}
+.msg .t{max-width:62ch}
+.msg.new{animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.or{display:grid;gap:8px}
+.orn{border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:3px;font-size:12.5px}
+.orn .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.orn .st{font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+.st.found{color:var(--ok)} .st.missed{color:var(--bad)} .st.fp{color:var(--warn)}
+.agree{display:flex;gap:3px}
+.agree i{width:9px;height:9px;border-radius:2px;background:#2a3038;display:block}
+.small{font-size:12px;color:var(--dim)}
+.chk{display:flex;gap:6px;align-items:center;font-size:12.5px}
+/* cards */
+.card-wrap{position:fixed;inset:0;background:rgba(3,4,6,.82);display:grid;place-items:center;z-index:10;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{max-width:560px;width:100%;background:#0d1014;border:1px solid #2b333c;border-radius:6px;padding:28px 28px 22px;display:grid;gap:14px;max-height:92%;overflow:auto}
+.card .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--overlay);text-transform:uppercase}
+.card h2{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.02;margin:0;color:#efe8d2;text-wrap:balance}
+.card h2 i{color:var(--overlay)}
+.card p{margin:0;max-width:62ch}
+.card .fine{font-size:12px;color:var(--dim)}
+.card table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.card td,.card th{padding:6px 6px;border-top:1px solid var(--line);text-align:left}
+.card th{color:var(--dim);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.hu{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-family:var(--mono);font-size:11px;text-align:center}
+.hu div{padding:6px 2px;border-radius:3px}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;grid-template-rows:auto auto auto}
+  main{grid-template-columns:1fr}
+  .wl{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}
+  .wl h3{display:none}
+  .study{min-width:190px;border-right:1px solid var(--line)}
+  .viewer{height:min(118vw,640px)}
+  .side{border-left:0;grid-template-rows:auto auto}
+  .report,.chat{overflow:visible}
+  .hosp{display:none}
+  header,.prompt{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+.latest{display:none}
+@media (max-width:900px){
+  .viewer{height:calc(100svh - 70px);min-height:420px;max-height:860px}
+  .prompt{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+  #worklist{display:flex}
+  .study{min-width:170px;padding:8px 12px}
+  .latest{display:block;text-align:left;background:#14110b;border:0;border-bottom:1px solid #3a2f1b;color:#e9dcc0;font-size:13px;line-height:1.4;padding:8px 16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .latest.open{-webkit-line-clamp:unset;display:block}
+  .latest b{color:var(--overlay);font-weight:500;margin-right:4px}
+  .tools{gap:4px;padding:6px 8px}
+  .tool{padding:6px 9px}
+}
+@media (pointer:coarse){.tool kbd{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <header>
+    <a class="site-back" href="/lab/" aria-label="Back to the Lab on Jason Victor's site">← Lab</a>
+    <div class="brand">Night <i>Read</i></div>
+    <div class="hosp">Harbor County Medical Center · Radiology · Overnight</div>
+    <div class="clock" id="clock">01:52</div>
+  </header>
+  <div class="prompt" id="prompt"><span class="dot"></span><span id="promptText">Start your shift.</span></div>
+  <main>
+    <section class="wl" aria-label="Worklist"><h3>Worklist · ED</h3><div id="worklist"></div></section>
+    <section class="viewer">
+      <button class="latest" id="latest" hidden></button>
+      <div class="tools" id="tools">
+        <button class="tool on" id="tStack" data-tool="stack">STACK<kbd>S</kbd></button>
+        <button class="tool" id="tCal" data-tool="cal" hidden>CALIPER<kbd>M</kbd></button>
+        <button class="tool" id="tWL" data-tool="wl" hidden>W/L<kbd>W</kbd></button>
+        <button class="tool" id="tPan" data-tool="pan">PAN<kbd>P</kbd></button>
+        <span class="sep"></span>
+        <button class="tool" id="wLung" data-win="lung" hidden>LUNG<kbd>1</kbd></button>
+        <button class="tool" id="wMed" data-win="med" hidden>MEDIAST<kbd>2</kbd></button>
+        <button class="tool" id="wBone" data-win="bone" hidden>BONE<kbd>3</kbd></button>
+        <span class="sep"></span>
+        <button class="tool" id="zIn">+</button><button class="tool" id="zOut">−</button><button class="tool" id="zFit">FIT<kbd>0</kbd></button>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="view"></canvas>
+        <div class="track" id="track"><canvas id="trackc" style="width:100%;height:100%;display:block"></canvas></div>
+        <div class="loading" id="loading">No study open</div>
+        <div class="unlock" id="unlock"></div>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="report" id="report"><h3>Report</h3><div class="rep-body" id="repBody"><div class="small">Open a study to start dictating.</div></div></div>
+      <div class="chat" id="chat"><h3>Attending · Dr. A. Okafor</h3><div id="msgs"></div></div>
+    </aside>
+  </main>
+</div>
+<div class="card-wrap" id="cardWrap" hidden><div class="card" id="card"></div></div>
+
+<script>
+"use strict";
+const TOUCH=matchMedia("(pointer:coarse)").matches;
+const K=(desk,touch)=>TOUCH?touch:desk;
+const $=s=>document.querySelector(s);
+const WIN={lung:{W:1500,L:-600,name:"LUNG"},med:{W:400,L:40,name:"MEDIAST"},bone:{W:1800,L:400,name:"BONE"}};
+const REC={
+  none:"No routine follow-up",
+  ct12:"CT at 6–12 months",
+  ct3:"CT at 3–6 months",
+  pet:"Consider CT at 3 months, PET/CT or tissue sampling",
+  benign:"Benign (calcified) nodule: no follow-up"
+};
+// Clinical histories are invented; the images and the four expert reads are real (LIDC-IDRI).
+const META={
+  1:{acc:"NR-24-0193",age:"58 M",ind:"Cough for 3 weeks. 30 pack-years.",right:["pet"],ok:[]},
+  2:{acc:"NR-24-0197",age:"66 F",ind:"Chest X-ray: “right upper lobe mass.” Smoker.",right:["pet"],ok:[]},
+  3:{acc:"NR-24-0204",age:"47 F",ind:"Short of breath. Nonsmoker.",right:["benign"],ok:[]},
+  4:{acc:"NR-24-0211",age:"61 M",ind:"Weight loss, 6 kg in 3 months.",right:["pet"],ok:["ct3"],checkride:true}
+};
+let CASES=[], S={
+  open:null, slice:0, win:"lung", W:1500, L:-600, tool:"stack", zoom:1, panX:0, panY:0,
+  unlocked:{cal:false,win:false,fleisch:false}, results:{}, visited:new Set(), marks:[], rec:"",
+  phase:"intro", overread:false, showExperts:true, opened:{}, t0:0, simMin:112, hover:null, step:""
+};
+let sheets=[], sliceCache=[], sliceCanvas=document.createElement("canvas"), sctx=sliceCanvas.getContext("2d",{willReadFrequently:true});
+const view=$("#view"), vctx=view.getContext("2d");
+
+/* ---------- clock ---------- */
+setInterval(()=>{S.simMin+=1/6; drawClock()},1000);
+function hhmm(m){m=Math.floor(m)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function drawClock(){$("#clock").textContent=hhmm(S.simMin)}
+
+/* ---------- coach ---------- */
+function say(t,delay=0){return new Promise(r=>setTimeout(()=>{const d=document.createElement("div");d.className="msg new";d.innerHTML=`<div class="who"><b>Okafor</b> · ${hhmm(S.simMin)}</div><div class="t">${t}</div>`;$("#msgs").appendChild(d);const ch=$("#chat");ch.scrollTop=ch.scrollHeight;const L=$("#latest");L.innerHTML=`<b>Okafor</b> ${t}`;L.hidden=false;L.classList.remove("open");r()},delay))}
+function prompt(t){$("#promptText").innerHTML=t}
+function pulse(el,on=true){document.querySelectorAll(".pulse").forEach(e=>e.classList.remove("pulse"));if(el&&on)el.classList.add("pulse")}
+function unlockFlash(t){const u=$("#unlock");u.textContent=t+" UNLOCKED";u.classList.add("show");setTimeout(()=>u.classList.remove("show"),2200)}
+function card(html){$("#card").innerHTML=html;$("#cardWrap").hidden=false;const b=$("#card").querySelector("button");b&&b.focus()}
+function closeCard(){$("#cardWrap").hidden=true}
+
+/* ---------- worklist ---------- */
+function renderWorklist(){
+  $("#worklist").innerHTML=CASES.map(c=>{const m=META[c.id],r=S.results[c.id];const avail=c.id===1||S.results[c.id-1];
+    return `<button class="study ${S.open&&S.open.id===c.id?"active":""}" data-id="${c.id}" ${avail?"":"disabled"}>
+      <span class="row1"><span>${m.acc}</span><span class="pill ${r?"signed":"unread"}">${r?"SIGNED":"UNREAD"}</span></span>
+      <span class="desc">CT CHEST · ${m.age}${m.checkride?' · <span style="color:var(--overlay)">CHECK RIDE</span>':""}</span>
+      <span class="ind">${m.ind}</span>
+      <span class="row1"><span>${c.pid}</span><span class="pill ed">ED</span></span></button>`}).join("");
+  document.querySelectorAll(".study").forEach(b=>b.onclick=()=>openCase(+b.dataset.id));
+}
+
+/* ---------- loading ---------- */
+async function openCase(id){
+  const c=CASES.find(x=>x.id===id); if(S.open&&S.open.id===id) return;
+  S.open=c; S.ready=false; S.slice=0; S.marks=[]; S.rec=""; S.visited=new Set(); S.overread=false; S.zoom=1; S.panX=S.panY=0; S.t0=S.simMin;
+  setWin("lung",true); setTool("stack"); pulse(null);
+  renderWorklist(); renderReport();
+  $("#loading").hidden=false; $("#loading").textContent="Loading study…";
+  sliceCache=new Array(c.slices); sheets=[];
+  let done=0;
+  sheets=await Promise.all(c.sheets.map(fn=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{done++;$("#loading").textContent=`Loading images ${done}/${c.sheets.length}`;res(im)};im.onerror=rej;im.src="cases/"+fn})));
+  sliceCanvas.width=c.w; sliceCanvas.height=c.h;
+  $("#loading").hidden=true; S.opened[id]=true; S.ready=true;
+  if(matchMedia("(max-width:900px)").matches)scrollTo({top:$(".viewer").getBoundingClientRect().top+scrollY-$("#prompt").offsetHeight,behavior:"smooth"});
+  visit(0); resize(); coach("open");
+}
+function getSlice(i){
+  const c=S.open; if(sliceCache[i]) return sliceCache[i];
+  const sh=Math.floor(i/c.per), j=i%c.per, col=j%c.cols, row=Math.floor(j/c.cols);
+  sctx.clearRect(0,0,c.w,c.h); sctx.drawImage(sheets[sh],col*c.w,row*c.h,c.w,c.h,0,0,c.w,c.h);
+  const d=sctx.getImageData(0,0,c.w,c.h).data, g=new Uint8Array(c.w*c.h);
+  for(let k=0,p=0;k<g.length;k++,p+=4) g[k]=d[p];
+  return sliceCache[i]=g;
+}
+function huOf(v){return v<128? v/127*824-1024 : v<248? (v-128)/120*600-200 : (v-248)/7*1600+400}
+const HU=new Float32Array(256).map((_,v)=>huOf(v));
+
+/* ---------- rendering ---------- */
+const img=document.createElement("canvas"), ictx=img.getContext("2d");
+let imgData=null, dirty=true;
+function resize(){const r=$("#stage").getBoundingClientRect(),d=devicePixelRatio||1;view.width=Math.round(r.width*d);view.height=Math.round(r.height*d);const t=$("#trackc");t.width=t.clientWidth*d;t.height=t.clientHeight*d;dirty=true}
+addEventListener("resize",resize);
+function xf(){const c=S.open,d=devicePixelRatio||1,W=view.width-24*d,H=view.height;const fit=Math.min(W/c.w,H/c.h);const s=fit*S.zoom;return{s,ox:(W-c.w*s)/2+S.panX*d,oy:(H-c.h*s)/2+S.panY*d,d}}
+function toImg(ev){const r=view.getBoundingClientRect(),{s,ox,oy,d}=xf();return{x:((ev.clientX-r.left)*d-ox)/s,y:((ev.clientY-r.top)*d-oy)/s}}
+$("#latest").onclick=()=>$("#latest").classList.toggle("open");
+function frame(){
+  requestAnimationFrame(frame);
+  if(dirty&&S.open&&S.ready){dirty=false;try{draw()}catch(e){console.error(e)}}
+}
+function draw(){
+  const c=S.open; if(!c) return;
+  if(!imgData||img.width!==c.w||img.height!==c.h){img.width=c.w;img.height=c.h;imgData=ictx.createImageData(c.w,c.h)}
+  const g=getSlice(S.slice), lut=new Uint8Array(256), lo=S.L-S.W/2;
+  for(let v=0;v<256;v++){let t=(HU[v]-lo)/S.W;lut[v]=t<0?0:t>1?255:t*255}
+  const D=imgData.data;
+  for(let k=0,p=0;k<g.length;k++,p+=4){const y=lut[g[k]];D[p]=D[p+1]=D[p+2]=y;D[p+3]=255}
+  ictx.putImageData(imgData,0,0);
+  const {s,ox,oy,d}=xf();
+  vctx.setTransform(1,0,0,1,0,0); vctx.fillStyle="#000"; vctx.fillRect(0,0,view.width,view.height);
+  vctx.imageSmoothingEnabled=S.zoom<2.5; vctx.drawImage(img,ox,oy,c.w*s,c.h*s);
+  // expert outlines
+  if(S.overread&&S.showExperts){
+    const cols=["--r1","--r2","--r3","--r4"].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+    c.nodules.forEach(n=>n.readers.forEach((r,ri)=>{(r.contours[S.slice]||[]).forEach(poly=>{
+      vctx.beginPath();poly.forEach((p,i)=>{const X=ox+(p[0]+.5)*s,Y=oy+(p[1]+.5)*s;i?vctx.lineTo(X,Y):vctx.moveTo(X,Y)});vctx.closePath();
+      vctx.strokeStyle=cols[ri%4];vctx.lineWidth=1.2*d;vctx.stroke()})}));
+  }
+  // calipers
+  const you=getComputedStyle(document.documentElement).getPropertyValue("--you").trim();
+  S.marks.forEach((m,i)=>{if(Math.abs(m.s-S.slice)>0) return;drawCal(m,s,ox,oy,d,you,String(i+1))});
+  if(drag&&drag.kind==="cal"&&drag.b) drawCal({a:drag.a,b:drag.b,mm:dist(drag.a,drag.b)*c.ps},s,ox,oy,d,you,"");
+  // corners
+  const ov=getComputedStyle(document.documentElement).getPropertyValue("--overlay").trim(), m=META[c.id];
+  vctx.fillStyle=ov; vctx.font=`${11.5*d}px "IBM Plex Mono",monospace`; vctx.textBaseline="top";
+  const L=10*d,T=8*d,lh=15*d,R=view.width-30*d,B=view.height-8*d;
+  [[m.acc+"  CT CHEST"],[c.pid],[m.age]].forEach((t,i)=>vctx.fillText(t,L,T+i*lh));
+  vctx.textAlign="right";
+  [`Im ${S.slice+1} / ${c.slices}`,`Thk ${c.th.toFixed(1)} mm`,`Ax`].forEach((t,i)=>vctx.fillText(t,R,T+i*lh));
+  vctx.textBaseline="bottom";
+  const h=S.hover; vctx.fillText(h?`HU ${h.hu>0?"+":""}${Math.round(h.hu)}`:"HU —",R,B-lh);
+  vctx.fillText(h?`x ${Math.round(h.x)}  y ${Math.round(h.y)}`:"",R,B);
+  vctx.textAlign="left";
+  vctx.fillText(`W ${Math.round(S.W)}  L ${Math.round(S.L)}  ${WIN[S.win]?WIN[S.win].name:"CUSTOM"}`,L,B-lh);
+  vctx.fillText(`Zoom ${(S.zoom).toFixed(1)}×`,L,B);
+  // orientation
+  vctx.textBaseline="middle"; vctx.fillStyle="rgba(217,194,122,.75)";
+  vctx.fillText("R",L,view.height/2); vctx.textAlign="right"; vctx.fillText("L",R,view.height/2);
+  vctx.textAlign="center"; vctx.textBaseline="top"; vctx.fillText("A",view.width/2-12*d,T);
+  vctx.textAlign="left";
+  drawTrack();
+}
+function drawCal(m,s,ox,oy,d,col,label){
+  const ax=ox+m.a.x*s,ay=oy+m.a.y*s,bx=ox+m.b.x*s,by=oy+m.b.y*s;
+  vctx.strokeStyle=col;vctx.lineWidth=1.3*d;vctx.beginPath();vctx.moveTo(ax,ay);vctx.lineTo(bx,by);vctx.stroke();
+  const nx=-(by-ay),ny=bx-ax,nl=Math.hypot(nx,ny)||1,k=5*d/nl;
+  [[ax,ay],[bx,by]].forEach(([x,y])=>{vctx.beginPath();vctx.moveTo(x-nx*k,y-ny*k);vctx.lineTo(x+nx*k,y+ny*k);vctx.stroke()});
+  vctx.fillStyle=col;vctx.font=`${11.5*d}px "IBM Plex Mono",monospace`;vctx.textBaseline="bottom";
+  vctx.fillText(`${label?label+"  ":""}${m.mm.toFixed(1)} mm`,Math.max(ax,bx)+6*d,Math.min(ay,by)-2*d);
+}
+function drawTrack(){
+  const t=$("#trackc"),x=t.getContext("2d"),c=S.open,H=t.height,W=t.width;x.clearRect(0,0,W,H);
+  const y=i=>(i+.5)/c.slices*H;
+  x.fillStyle="#2f4250"; S.visited.forEach(i=>x.fillRect(0,y(i)-H/c.slices/2,W,Math.ceil(H/c.slices)));
+  const you=getComputedStyle(document.documentElement).getPropertyValue("--you").trim();
+  x.fillStyle=you; S.marks.forEach(m=>x.fillRect(0,y(m.s)-1.5,W,3));
+  if(S.overread){x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--r1").trim();c.nodules.forEach(n=>x.fillRect(W*.55,y(n.slices[0])-1,W*.45,Math.max(3,y(n.slices[1])-y(n.slices[0])+2)))}
+  x.fillStyle="#e8dcb0"; x.fillRect(0,y(S.slice)-1.5,W,3);
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+/* ---------- interaction ---------- */
+function setSlice(i){const c=S.open;if(!c)return;i=Math.max(0,Math.min(c.slices-1,Math.round(i)));if(i!==S.slice){const a=S.slice,st=Math.sign(i-a);if(Math.abs(i-a)<=12)for(let k=a+st;k!==i;k+=st)visit(k);S.slice=i;visit(i);dirty=true}}
+function visit(i){if(!S.visited.has(i)){S.visited.add(i);coach("visit")}dirty=true}
+function setWin(w,silent){S.win=w;S.W=WIN[w].W;S.L=WIN[w].L;document.querySelectorAll("[data-win]").forEach(b=>b.classList.toggle("on",b.dataset.win===w));dirty=true;if(!silent)coach("win:"+w)}
+function setTool(t){S.tool=t;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===t));$("#stage").style.cursor=t==="cal"?"crosshair":t==="pan"?"grab":t==="wl"?"move":"ns-resize"}
+function zoom(f,cx,cy){const z=Math.max(1,Math.min(6,S.zoom*f));if(cx!==undefined){const r=view.getBoundingClientRect();const px=cx-r.left-(r.width-24)/2,py=cy-r.top-r.height/2;S.panX=px-(px-S.panX)*z/S.zoom;S.panY=py-(py-S.panY)*z/S.zoom}else{S.panX*=z/S.zoom;S.panY*=z/S.zoom}S.zoom=z;if(z===1)S.panX=S.panY=0;dirty=true}
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll("[data-win]").forEach(b=>b.onclick=()=>setWin(b.dataset.win));
+$("#zIn").onclick=()=>zoom(1.4);$("#zOut").onclick=()=>zoom(1/1.4);$("#zFit").onclick=()=>{S.zoom=1;S.panX=S.panY=0;dirty=true};
+let drag=null;
+const stage=$("#stage");
+stage.addEventListener("contextmenu",e=>e.preventDefault());
+const pts=new Map();
+function probe(e){const p=toImg(e),c=S.open;if(p.x>=0&&p.y>=0&&p.x<c.w&&p.y<c.h){const g=getSlice(S.slice);S.hover={x:p.x,y:p.y,hu:HU[g[Math.floor(p.y)*c.w+Math.floor(p.x)]]};coach("hover")}else S.hover=null;dirty=true;return p}
+stage.addEventListener("pointerdown",e=>{
+  if(!S.open||!S.ready||e.target.closest(".track"))return; try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];drag={kind:"pinch",d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:S.zoom};return}
+  if(pts.size>2)return;
+  probe(e);
+  let kind=S.tool; if(e.button===2&&S.unlocked.win) kind="wl"; if(e.button===1) kind="pan";
+  if(kind==="cal"&&!S.unlocked.cal) kind="stack";
+  drag={kind,x:e.clientX,y:e.clientY,s0:S.slice,W0:S.W,L0:S.L,px:S.panX,py:S.panY,a:kind==="cal"?toImg(e):null};
+});
+stage.addEventListener("pointermove",e=>{
+  if(!S.open||!S.ready)return;
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(drag&&drag.kind==="pinch"){if(pts.size===2){const [a,b]=[...pts.values()];zoom(drag.z0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0/S.zoom,(a.x+b.x)/2,(a.y+b.y)/2)}return}
+  const p=probe(e);
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(drag.kind==="stack") setSlice(drag.s0+dy/(TOUCH?5:7));
+  else if(drag.kind==="pan"){S.panX=drag.px+dx;S.panY=drag.py+dy}
+  else if(drag.kind==="wl"){S.W=Math.max(1,drag.W0+dx*4);S.L=drag.L0+dy*3;S.win="custom";document.querySelectorAll("[data-win]").forEach(b=>b.classList.remove("on"))}
+  else if(drag.kind==="cal") drag.b=p;
+});
+const endDrag=e=>{
+  pts.delete(e.pointerId);
+  if(!drag)return;
+  if(drag.kind==="pinch"){if(pts.size===0)drag=null;return}
+  if(drag.kind==="cal"&&drag.b){const mm=dist(drag.a,drag.b)*S.open.ps;if(mm>=2&&!S.overread){addMark({s:S.slice,a:drag.a,b:drag.b,mm})}}
+  drag=null;dirty=true;
+};
+stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
+stage.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){S.hover=null;dirty=true}});
+stage.addEventListener("wheel",e=>{if(!S.open)return;e.preventDefault();if(e.ctrlKey||e.metaKey){zoom(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY);return}acc+=e.deltaY;const st=Math.abs(e.deltaY)>40?40:20;while(Math.abs(acc)>=st){setSlice(S.slice+Math.sign(acc));acc-=Math.sign(acc)*st}},{passive:false});
+let acc=0;
+const track=$("#track");
+let tdrag=false;
+track.addEventListener("pointerdown",e=>{tdrag=true;try{track.setPointerCapture(e.pointerId)}catch(_){}trackTo(e)});
+track.addEventListener("pointermove",e=>{if(tdrag)trackTo(e)});
+track.addEventListener("pointerup",()=>tdrag=false);
+function trackTo(e){const r=track.getBoundingClientRect();setSlice((e.clientY-r.top)/r.height*S.open.slices-.5)}
+addEventListener("keydown",e=>{
+  if(!S.open||e.target.tagName==="SELECT")return;
+  const k=e.key;
+  if(k==="ArrowDown"||k==="j"||k==="PageDown"){setSlice(S.slice+(k==="PageDown"?5:1));e.preventDefault()}
+  else if(k==="ArrowUp"||k==="k"||k==="PageUp"){setSlice(S.slice-(k==="PageUp"?5:1));e.preventDefault()}
+  else if(k==="1"&&S.unlocked.win)setWin("lung");else if(k==="2"&&S.unlocked.win)setWin("med");else if(k==="3"&&S.unlocked.win)setWin("bone");
+  else if(k==="m"&&S.unlocked.cal)setTool(S.tool==="cal"?"stack":"cal");
+  else if(k==="s")setTool("stack");else if(k==="p")setTool("pan");else if(k==="w"&&S.unlocked.win)setTool("wl");
+  else if(k==="+"||k==="=")zoom(1.4);else if(k==="-")zoom(1/1.4);else if(k==="0"){S.zoom=1;S.panX=S.panY=0;dirty=true}
+});
+function unlock(what){
+  if(S.unlocked[what])return;S.unlocked[what]=true;
+  if(what==="cal"){$("#tCal").hidden=false;unlockFlash("CALIPER")}
+  if(what==="win"){["#tWL","#wLung","#wMed","#wBone"].forEach(s=>$(s).hidden=false);setWin(S.win,true);unlockFlash("WINDOWS")}
+  if(what==="fleisch"){unlockFlash("FLEISCHNER");renderReport()}
+}
+
+/* ---------- findings & report ---------- */
+function where(m){const c=S.open,x=(m.a.x+m.b.x)/2,f=m.s/(c.slices-1);return `${x<c.w/2?"Right":"Left"} ${f<.38?"upper":f<.62?"mid":"lower"} zone`}
+function addMark(m){S.marks.push(m);renderReport();coach("mark",m)}
+function delMark(i){S.marks.splice(i,1);renderReport();dirty=true}
+function matchMark(m,n){const c=S.open;if(m.s<n.slices[0]-1||m.s>n.slices[1]+1)return false;const x=(m.a.x+m.b.x)/2,y=(m.a.y+m.b.y)/2;return Math.hypot(x-n.cx,y-n.cy)<=n.long/c.ps/2+12}
+function dictation(){
+  const c=S.open,m=META[c.id];
+  let f=S.marks.length?S.marks.map((k,i)=>`${i+1}. ${where(k)}: ${Math.round(k.mm)} mm solid nodule (image ${k.s+1}).`).join("\n"):"No pulmonary nodules.";
+  return `EXAM: CT chest\nINDICATION: ${m.ind}\n\nFINDINGS:\nLungs: ${S.marks.length?"\n"+f:f}\n\nIMPRESSION:\n${S.rec?REC[S.rec]+".":"[recommendation]"}`;
+}
+function fleischTable(){return `<details class="fl" ${S.overread?"":"open"}><summary>FLEISCHNER 2017 · solid nodules, incidental, adults 35+</summary>
+<table><tr><th>Size</th><th>Single</th><th>Multiple</th></tr>
+<tr><td>&lt; 6 mm</td><td>No routine follow-up</td><td>No routine follow-up</td></tr>
+<tr><td>6–8 mm</td><td>CT at 6–12 months</td><td>CT at 3–6 months</td></tr>
+<tr><td>&gt; 8 mm</td><td>Consider CT at 3 months, PET/CT or tissue sampling</td><td>CT at 3–6 months; manage by the most suspicious nodule</td></tr></table>
+<p>Size is the average of long and short axis. Nodules with a benign calcification pattern need no follow-up. Simplified from MacMahon et al., Radiology 2017 (low-risk column for &lt; 6 mm).</p></details>`}
+function renderReport(){
+  const c=S.open,b=$("#repBody");
+  if(!c){b.innerHTML=`<div class="small">Open a study to start dictating.</div>`;return}
+  if(S.overread){renderOverread();return}
+  b.innerHTML=`
+    <div>${S.marks.length?S.marks.map((m,i)=>`<div class="finding"><span class="n">${i+1}</span><button class="go" data-go="${m.s}">${where(m)} · ${m.mm.toFixed(1)} mm · Im ${m.s+1}</button><button aria-label="Delete finding ${i+1}" data-del="${i}">×</button></div>`).join(""):`<div class="small">${S.unlocked.cal?"No findings yet. Drag the caliper across anything you want to report.":"Scroll the whole study first."}</div>`}</div>
+    ${S.unlocked.fleisch?fleischTable():""}
+    ${S.unlocked.fleisch?`<div><label class="f" for="rec">Recommendation</label><select id="rec"><option value="">Choose…</option>${Object.entries(REC).map(([k,v])=>`<option value="${k}" ${S.rec===k?"selected":""}>${v}</option>`).join("")}</select></div>`:""}
+    <div class="dict" id="dict">${esc(dictation())}</div>
+    ${S.unlocked.fleisch?`<button class="sign" id="signBtn" ${S.rec?"":"disabled"}>SIGN REPORT</button>`:""}`;
+  b.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>setSlice(+x.dataset.go));
+  b.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>delMark(+x.dataset.del));
+  const r=$("#rec"); if(r) r.onchange=()=>{S.rec=r.value;renderReport();if(S.rec)pulse($("#signBtn"))};
+  const sb=$("#signBtn"); if(sb) sb.onclick=sign;
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+
+/* ---------- sign & over-read ---------- */
+function sign(){
+  const c=S.open,m=META[c.id];
+  const nods=c.nodules.map(n=>{const k=S.marks.findIndex(x=>matchMark(x,n));return{n,mark:k>=0?S.marks[k]:null}});
+  const fps=S.marks.filter(x=>!c.nodules.some(n=>matchMark(x,n)));
+  const recOk=m.right.includes(S.rec)?"right":m.ok.includes(S.rec)?"ok":"wrong";
+  S.results[c.id]={nods,fps,rec:S.rec,recOk,cover:S.visited.size/c.slices,mins:Math.max(1,Math.round(S.simMin-S.t0))};
+  S.overread=true;S.showExperts=true;pulse(null);renderWorklist();renderReport();dirty=true;
+  coach("signed");
+}
+function renderOverread(){
+  const c=S.open,r=S.results[c.id],m=META[c.id],b=$("#repBody");
+  const ag=n=>`<span class="agree">${[0,1,2,3].map(i=>`<i style="${i<n?`background:var(--r${i+1})`:""}"></i>`).join("")}</span>`;
+  b.innerHTML=`<div class="or">
+    <div class="small">Expert reads: four radiologists marked this scan independently. Their outlines are drawn in colour.</div>
+    <label class="chk"><input type="checkbox" id="expChk" ${S.showExperts?"checked":""}> Show expert outlines</label>
+    ${r.nods.map(({n,mark},i)=>`<div class="orn"><div class="h"><span class="st ${mark?"found":"missed"}">${mark?"FOUND":"MISSED"}</span>${ag(n.n)}</div>
+      <div>${n.long.toFixed(0)} × ${n.short.toFixed(0)} mm · ${n.n} of 4 radiologists · Im ${n.slice+1}${n.calc<6?" · <b>calcified</b>":""}</div>
+      <div class="small">${mark?`You measured ${mark.mm.toFixed(1)} mm. `:""}Suspicion rated ${n.malig.toFixed(1)} / 5 by the readers.</div>
+      <button class="tool" data-go="${n.slice}" data-cx="${n.cx}" data-cy="${n.cy}">Go to image ${n.slice+1}</button></div>`).join("")}
+    ${r.fps.map(f=>`<div class="orn"><div class="h"><span class="st fp">NOT CALLED</span></div><div class="small">Your finding at image ${f.s+1} wasn't marked by any of the four readers. Probably a vessel: scroll through it and watch whether it branches.</div><button class="tool" data-go="${f.s}">Go to image ${f.s+1}</button></div>`).join("")}
+    <div class="orn"><div class="h"><span class="st ${r.recOk==="wrong"?"missed":"found"}">RECOMMENDATION ${r.recOk==="wrong"?"✕":"✓"}</span></div>
+      <div>You: ${REC[r.rec]}</div>${r.recOk!=="right"?`<div class="small">Best: ${REC[m.right[0]]}</div>`:""}</div>
+    <div class="small">You looked at ${S.visited.size} of ${c.slices} images · ${r.mins} min</div>
+    ${fleischTable()}
+    <button class="primary" id="nextBtn" ${S.step?"disabled":""}>${c.id<CASES.length?"NEXT STUDY →":"END OF SHIFT →"}</button></div>`;
+  $("#expChk").onchange=e=>{S.showExperts=e.target.checked;dirty=true};
+  b.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{setSlice(+x.dataset.go);if(x.dataset.cx){focusOn(+x.dataset.cx,+x.dataset.cy)}});
+  $("#nextBtn").onclick=()=>{if(c.id<CASES.length){openCase(c.id+1)}else summary()};
+}
+function focusOn(cx,cy){const c=S.open;S.zoom=2.2;const r=view.getBoundingClientRect();const fit=Math.min((r.width-24)/c.w,r.height/c.h);S.panX=-(cx-c.w/2)*fit*S.zoom;S.panY=-(cy-c.h/2)*fit*S.zoom;dirty=true}
+
+/* ---------- the guided path ---------- */
+const flags={};
+function once(k){if(flags[k])return false;return flags[k]=true}
+async function coach(ev,arg){
+  const c=S.open, id=c&&c.id;
+  if(ev==="start"){
+    await say("Evening. I'm Okafor, the attending tonight. I'm on the couch down the hall, and I'll check every report you sign.");
+    await say("The ED has four chest CTs waiting. Start with the first one in your worklist.",900);
+    prompt("Open the first study in the worklist.");pulse($(".study"));return;
+  }
+  if(id===1){
+    if(ev==="open"&&once("1open")){
+      prompt(K("Scroll from the top of the lungs to the bottom: <b>mouse wheel</b>, <b>↑ ↓</b>, or <b>drag</b> on the image.","<b>Swipe up and down</b> on the image to scroll from the top of the lungs to the bottom."));
+      await say("58-year-old man with a three-week cough. A chest CT is about a hundred thin slices, top of the lungs to the bottom. You read it by scrolling, like flipping a book.");
+      return;
+    }
+    if(ev==="visit"&&S.visited.size>=c.slices*0.85&&once("1tip")){
+      await say("Good, you've been through it. Now the trick. Every white dot in the lung is a blood vessel cut across. Vessels are tubes, so as you scroll a dot <i>slides</i> and <i>branches</i>.");
+      await say("A nodule is a ball. It appears, swells, and vanishes in the same spot. Go back and look for a dot that does that.",1400);
+      unlock("cal");
+      await say(K("When you find it, press <b>M</b> for calipers and drag across its widest part.","When you find it, pinch to zoom in, tap <b>CALIPER</b>, and drag across its widest part."),1200);
+      prompt(K("Find a dot that appears and vanishes in place. Then press <b>M</b> and drag across it.","Find a dot that appears and vanishes in place. Then tap <b>CALIPER</b> and drag across it."));pulse($("#tCal"));renderReport();return;
+    }
+    if(ev==="mark"){
+      const hit=c.nodules.some(n=>matchMark(arg,n));
+      if(hit&&once("1hit")){
+        unlock("fleisch");
+        await say(`That's it: ${arg.mm.toFixed(0)} mm. Size decides what happens to this man next. The Fleischner Society rules are open in your report.`);
+        prompt("Pick a recommendation from the Fleischner rules, then <b>SIGN</b>.");pulse($("#rec"));
+      } else if(!hit&&!flags["1hit"]&&once("1miss")){
+        await say("Scroll through that one slowly. Does it slide off and branch? Then it's a vessel. Delete it with × and keep looking.");
+      }
+      return;
+    }
+    if(ev==="signed"){
+      const r=S.results[1];
+      await say(r.nods[0].mark?"Nice. All four radiologists who read this scan marked the same nodule. Their outlines are on your screen now.":"You missed it. All four radiologists marked this one. Jump to it from the panel on the right.");
+      prompt("Look at the expert outlines. Then <b>NEXT STUDY</b>.");
+      card(`<div class="eyebrow">Named · Study 1</div><h2>The <i>scroll test</i></h2>
+        <p>You don't find nodules by staring at a picture. You find them by watching what changes as you move through it. Tubes slide and branch. Balls appear and vanish in place.</p>
+        <p>A search pattern means you look at every slice, every time. Radiologists scroll the lungs, then go back for the mediastinum, the bones and the edges.</p>
+        <p class="fine">This scan, its outlines and its suspicion ratings come from LIDC-IDRI, a public research archive. Four radiologists read each scan independently.</p>
+        <button class="primary" onclick="closeCard()">Continue</button>`);
+      return;
+    }
+  }
+  if(id===2){
+    if(ev==="open"&&once("2open")){
+      unlock("win");
+      await say("66-year-old woman. Her chest X-ray read “right upper lobe mass.” The surgeons will want to know what it looks like and how big it is.");
+      await say(K("You've got windows now. <b>1</b> is lung, <b>2</b> is mediastinum (soft tissue), <b>3</b> is bone.","You've got windows now: <b>LUNG</b>, <b>MEDIAST</b> (soft tissue) and <b>BONE</b>.")+" Same scan, different slice of the grey scale.",1200);
+      prompt("Find and measure the mass. Recommend, then <b>SIGN</b>.");
+      return;
+    }
+    if(ev==="signed"){
+      const r=S.results[2],small=r.nods.find(x=>x.n.long<12),big=r.nods.find(x=>x.n.long>=12);
+      if(small&&!small.mark){
+        setSlice(small.n.slice);focusOn(small.n.cx,small.n.cy);
+        await say(`You found the mass. Now look where I've put you: image ${small.n.slice+1}, the <i>left</i> lung.`);
+        await say(`A ${small.n.long.toFixed(0)} mm nodule. Three of the four radiologists marked it. You looked at ${S.visited.size} of ${c.slices} images.`,1400);
+        await say("A nodule in the other lung can change the stage of a cancer, and with it the whole treatment plan.",1400);
+        prompt("Look at the nodule you missed. Then <b>NEXT STUDY</b>.");
+        setTimeout(()=>S.open&&S.open.id===2&&card(`<div class="eyebrow">Named · Study 2</div><h2>Satisfaction <i>of search</i></h2>
+          <p>The X-ray told you to find a mass, so you found a mass and felt done. Finding one thing quietly switches off the search for the next.</p>
+          <p>It's one of radiology's best-known errors. In a review of 656 delayed diagnoses, about 1 in 5 happened after the radiologist had already found something else (Kim &amp; Mansfield, AJR 2014).</p>
+          <p>The defence is boring and it works: finish your search pattern after the first finding. Every time.</p>
+          <button class="primary" onclick="closeCard()">Continue</button>`),1600);
+      } else {
+        await say("You found both, including the small one in the left lung. Most people stop at the mass.");
+        prompt("Look at the expert outlines. Then <b>NEXT STUDY</b>.");
+        card(`<div class="eyebrow">Named · Study 2</div><h2>Satisfaction <i>of search</i></h2>
+          <p>Finding one thing quietly switches off the search for the next. The X-ray promised a mass. The second nodule, in the other lung, is the one that changes the stage.</p>
+          <p>In a review of 656 delayed diagnoses, about 1 in 5 happened after the radiologist had already found something else (Kim &amp; Mansfield, AJR 2014). You kept looking.</p>
+          <button class="primary" onclick="closeCard()">Continue</button>`);
+      }
+      return;
+    }
+  }
+  if(id===3){
+    if(ev==="open"&&once("3open")){
+      await say("47-year-old woman, short of breath, never smoked. Read it start to finish. You know the drill.");
+      prompt("Read the study. Recommend, then <b>SIGN</b>.");return;
+    }
+    if(ev==="signed"){
+      const r=S.results[3],n=r.nods[0];
+      setSlice(n.n.slice);focusOn(n.n.cx,n.n.cy);setWin("lung",true);
+      if(r.rec!=="benign"){
+        S.step="gate";renderReport();
+        await say(`${n.mark?"You found the nodule.":"There's a nodule here you didn't call."} Before we talk about follow-up, ${K("press <b>2</b>","tap <b>MEDIAST</b>")}.`);
+        prompt(K("Press <b>2</b>","Tap <b>MEDIAST</b>")+" for the mediastinal window.");pulse($("#wMed"));
+      } else {
+        await say("Benign, no follow-up. Exactly right. How did you know? "+K("Press <b>2</b>","Tap <b>MEDIAST</b>")+" and look again anyway.");
+        S.step="gate";renderReport();prompt(K("Press <b>2</b>","Tap <b>MEDIAST</b>")+" for the mediastinal window.");pulse($("#wMed"));
+      }
+      return;
+    }
+    if(ev==="win:med"&&S.overread&&S.step==="gate"){
+      S.step="hover";pulse(null);
+      await say("Look at it. It's as white as the bone. "+K("Put your cursor on it","Tap it")+" and read the HU in the bottom-right corner.");
+      prompt(K("Hover over","Tap")+" the nodule and read the <b>HU</b> number, bottom right.");return;
+    }
+    if(ev==="hover"&&S.step==="hover"){
+      const n=c.nodules[0];
+      if(S.hover&&Math.hypot(S.hover.x-n.cx,S.hover.y-n.cy)<n.long/c.ps/2+3&&S.hover.hu>180){
+        S.step="";
+        const hu=Math.round(S.hover.hu);
+        await say(`+${hu}. Soft tissue is about +40. That's calcium. A solid calcified nodule is an old, healed infection: a granuloma. Benign. Fleischner doesn't apply.`);
+        await say(r3msg(),1400);
+        renderReport();prompt("Then <b>NEXT STUDY</b>.");
+        card(`<div class="eyebrow">Named · Study 3</div><h2>Windows &amp; <i>Hounsfield units</i></h2>
+          <p>Every CT pixel is a density measurement, not a colour. The scale runs from air to bone:</p>
+          <div class="hu"><div style="background:#000;color:#ccc">Air<br>−1000</div><div style="background:#222;color:#ddd">Lung<br>−800</div><div style="background:#555;color:#fff">Fat<br>−100</div><div style="background:#888;color:#000">Tissue<br>+40</div><div style="background:#eee;color:#000">Calcium<br>+400…</div></div>
+          <p>A window chooses which part of that scale becomes grey. In the lung window, a scar and a cancer look the same. In the soft-tissue window, calcium glows. The pixels never changed. You changed how you looked.</p>
+          <button class="primary" onclick="closeCard()">Continue</button>`);
+      }
+      return;
+    }
+  }
+  if(id===4){
+    if(ev==="open"&&once("4open")){
+      await say("Check ride. I'm going quiet until you sign. 61-year-old man, weight loss. Read it like it's yours.");
+      prompt("Check ride: read, recommend, sign. No help.");return;
+    }
+    if(ev==="signed"){
+      const r=S.results[4],f=r.nods.filter(x=>x.mark).length;
+      await say(f===r.nods.length?`Both nodules. ${r.recOk==="wrong"?"Your recommendation needs work, though: with more than one nodule, the most suspicious one decides.":"And the right plan. That's a clean read."}`:`You got ${f} of ${r.nods.length}. ${r.nods.filter(x=>!x.mark).map(x=>`The one at image ${x.n.slice+1} is ${x.n.long.toFixed(0)} mm.`).join(" ")} Finish the search pattern after your first finding, every time.`);
+      prompt("Review, then <b>END OF SHIFT</b>.");return;
+    }
+  }
+}
+function r3msg(){const r=S.results[3];return r.rec==="benign"?"You called it benign, which saves her a year of scans and worry.":`You recommended “${REC[r.rec]}”. That's a year of scans and worry for a scar.`}
+function summary(){
+  const rows=CASES.map(c=>{const r=S.results[c.id];const f=r.nods.filter(x=>x.mark).length;return `<tr><td>${META[c.id].acc}</td><td>${f} / ${r.nods.length}</td><td>${r.fps.length}</td><td>${r.recOk==="wrong"?"✕":"✓"}</td><td>${Math.round(r.cover*100)}%</td></tr>`}).join("");
+  const tot=CASES.reduce((a,c)=>a+S.results[c.id].nods.length,0),got=CASES.reduce((a,c)=>a+S.results[c.id].nods.filter(x=>x.mark).length,0);
+  prompt("Shift over.");
+  card(`<div class="eyebrow">07:00 · Morning over-read</div><h2>${got===tot?"Clean <i>shift</i>":"Shift <i>signed</i>"}</h2>
+    <p>You read four chest CTs and found ${got} of the ${tot} nodules that at least three of the four expert radiologists marked.</p>
+    <table><tr><th>Study</th><th>Nodules</th><th>Extra</th><th>Plan</th><th>Images seen</th></tr>${rows}</table>
+    <p>Tonight you learned the scroll test, satisfaction of search, windows and Hounsfield units, and the Fleischner rules.</p>
+    <p class="fine">Images and expert annotations: LIDC-IDRI (Armato et al., Medical Physics 2011), via The Cancer Imaging Archive, CC BY 3.0. Patient histories, names and the hospital are invented. This is training on archived research cases, not medical advice.</p>
+    <button class="primary" onclick="closeCard()">Close</button>`);
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  CASES=await (await fetch("cases/cases.json")).json();
+  renderWorklist(); requestAnimationFrame(frame);
+  card(`<div class="eyebrow">01:52 · Overnight reads</div><h2>Night <i>Read</i></h2>
+    <p>You're the radiologist on the overnight shift. The ED has four chest CTs waiting, and the attending will check every report you sign.</p>
+    <p>The scans are real. So are the reads: four radiologists marked every nodule independently, and you'll be graded against them.</p>
+    <p class="fine">Works on a phone or a laptop. Patient histories are invented; the images and expert reads come from the public LIDC-IDRI archive.</p>
+    <button class="primary" id="go">Start the shift</button>`);
+  $("#go").onclick=()=>{closeCard();coach("start")};
+})();
+</script>
