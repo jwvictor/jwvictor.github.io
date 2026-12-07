@@ -1,0 +1,60 @@
+---
+// Lil Trombone on the "Unknown Things" beat: the rendered video, with sound,
+// in the site's own frame. Data and credits come from showcase.ts.
+import Base from '../../../layouts/Base.astro';
+import { EXPERIMENTS } from '../../../data/showcase';
+const e = EXPERIMENTS.find((x) => x.slug === 'lil-trombone')!;
+const REPO = 'https://github.com/jwvictor/lil-trombone';
+---
+<Base title={e.name} description="A simulated human vocal tract raps an original verse over Robbero’s beat “Unknown Things”. No samples, no recorded voice.">
+  <div class="wrap">
+    <p class="back"><a href="/lab/">← Lab</a></p>
+    <div class="lt">
+      <header class="lt-head">
+        <span class="label">Lab · {e.field}</span>
+        <h1>Lil <em>Trombone</em></h1>
+        <p class="dek">{e.what}</p>
+        <ul class="facts">{e.facts?.map((f) => <li>{f}</li>)}</ul>
+      </header>
+      <div class="lt-rest">
+        <div class="credits">
+          <p class="framing">{e.framing}</p>
+          <p>{e.credits?.map((c, i) => <>{i > 0 && '. '}{c.href ? <a href={c.href}>{c.text}</a> : c.text}</>)}.</p>
+        </div>
+        <p class="links"><a class="btn quiet" href={REPO}>Source on GitHub <span class="arr">↗</span></a></p>
+      </div>
+      <figure class="player">
+        <video src="/lab/lil-trombone/lil-trombone-unknown-things.mp4" poster="/lab/lil-trombone/poster.webp" controls playsinline preload="none" width="1080" height="1920" aria-label="Lil Trombone raps over “Unknown Things”, with the lyrics shown word by word"></video>
+        <figcaption>Sound on. 26 seconds.</figcaption>
+      </figure>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .back { margin: 0 0 1.25rem; font-size: 0.9rem; font-weight: 600; }
+  .back a { color: var(--ink-2); text-decoration: none; }
+  .back a:hover, .back a:focus-visible { color: var(--accent); }
+  .lt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); grid-template-areas: 'head player' 'rest player'; grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+  .lt-head { grid-area: head; }
+  .lt-rest { grid-area: rest; }
+  h1 { margin: 0.4rem 0 0; font-size: clamp(2.6rem, 2rem + 3vw, 4.5rem); font-weight: 780; letter-spacing: -0.05em; line-height: 0.95; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .dek { margin: 1rem 0 0; max-width: 34rem; font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+  .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 1.1rem 0 0; padding: 0; }
+  .facts li { padding: 0.3em 0.75em; border-radius: 999px; background: var(--grey-1); font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
+  .credits { margin-top: 1.4rem; padding: 0.85rem 1rem; border-radius: var(--r-sm); background: var(--grey-1); max-width: 34rem; font-size: 0.82rem; line-height: 1.5; color: var(--ink-2); }
+  .credits p { margin: 0; }
+  .credits p + p { margin-top: 0.45rem; }
+  .credits .framing { color: var(--ink); font-weight: 600; }
+  .links { margin: 1.1rem 0 0; }
+  .links .btn { font-size: 0.88rem; padding: 0.55em 1em; }
+  .player { grid-area: player; margin: 0; padding: 6px; border-radius: 30px; background: var(--ink); box-shadow: var(--lift); }
+  .player video { display: block; width: 100%; height: auto; max-height: 78vh; aspect-ratio: 9 / 16; object-fit: contain; border-radius: 24px; background: #fff; }
+  .player figcaption { padding: 0.55rem 0.6rem 0.3rem; font-size: 0.8rem; font-weight: 600; color: #cfcfcf; text-align: center; }
+  @media (max-width: 760px) {
+    .lt { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'player' 'rest'; row-gap: 1.5rem; }
+    .player { max-width: 22rem; justify-self: center; width: 100%; }
+    .credits { margin-top: 0; }
+  }
+</style>

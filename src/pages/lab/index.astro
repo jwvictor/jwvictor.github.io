@@ -1,0 +1,29 @@
+---
+// The Lab. Every item is data (data/showcase.ts): switch any off and the page still holds.
+import Base from '../../layouts/Base.astro';
+import ExperienceCard from '../../components/lab/ExperienceCard.astro';
+import { EXPERIMENTS, shown } from '../../data/showcase';
+const experiences = shown(EXPERIMENTS);
+---
+<Base title="Lab" description="Whatever Jason Victor got curious about, made into something you can play with.">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="label">Lab</span>
+      <h1>Things to <em>play</em> with.</h1>
+      <p class="dek">
+        Whatever I got curious about, made into something you can play with. Don’t look for a pattern; I haven’t found one either.
+      </p>
+    </header>
+
+    {experiences.length > 0 && (
+      <section aria-labelledby="play">
+        <div class="sec-head"><h2 id="play">Play</h2><span class="label">{experiences.length} {experiences.length === 1 ? 'experience' : 'experiences'}</span></div>
+        <div class="xps">{experiences.map((e) => <ExperienceCard e={e} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .xps { display: grid; gap: 1rem; }
+</style>

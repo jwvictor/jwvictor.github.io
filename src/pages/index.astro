@@ -1,0 +1,172 @@
+---
+// Home is a sorter. A short opening says who this is and what he makes (the
+// three apps, equal), then four doors lead on. Everything inside a door comes
+// from data/showcase.ts, so the page holds up with any items switched off.
+import Base from '../layouts/Base.astro';
+import { getDoors } from '../lib/doors';
+import { SITE } from '../data/site';
+import { APPS, shown } from '../data/showcase';
+const doors = await getDoors();
+const apps = shown(APPS);
+---
+
+<Base bodyClass="home">
+  <section class="hero wrap">
+    <p class="who rise" style="--i:0"><span class="pill white">Toggle Media</span><span class="pill white">South Florida</span></p>
+    <h1 class="rise" style="--i:1">I make apps about the things I <span class="love">love.</span></h1>
+    <p class="sub rise" style="--i:2">
+      Before this I spent about ten years building trading systems and sold two companies, to Lime Brokerage and
+      Coinbase.
+    </p>
+    <ul class="keys" aria-label="The apps">
+      {apps.map((a, i) => (
+        <li class="rise" style={`--i:${3 + i}`}>
+          <a class="key lift" href={`/apps/#${a.slug}`} style={`--tint:${a.tint};--deep:${a.deep}`}>
+            <img class="app-icon" src={a.icon} alt="" width="44" height="44" />
+            <span class="k-love">{a.love}</span>
+            <span class="k-name">{a.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap" aria-labelledby="doors-title">
+    <div class="sec-head"><h2 id="doors-title">Where to next?</h2><span class="label">Four ways in</span></div>
+    <ol class="doors">
+      {doors.map((d, i) => (
+        <li class="rise" style={`--i:${i}`}>
+          <a class:list={['door', 'block', 'lift', `d-${d.key}`]} href={d.href}>
+            <span class="d-top">
+              <span class="d-title">{d.title}</span>
+              <span class="d-go" aria-hidden="true">→</span>
+            </span>
+            <span class="d-sub">{d.sub}</span>
+            <span class="d-peek">
+              {d.peek.kind === 'apps' && (
+                <span class="icons">{d.peek.apps.map((a) => <img class="app-icon" src={a.icon} alt={a.name} width="34" height="34" loading="lazy" />)}</span>
+              )}
+              {d.peek.kind === 'text' && (
+                <>
+                  <span class="p-label">{d.peek.label}</span>
+                  <span class="p-text">{d.peek.text}</span>
+                </>
+              )}
+              {d.peek.kind === 'facts' && (
+                <span class="facts">{d.peek.facts.map((f) => <span>{f}</span>)}</span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="find">
+      <a class="btn quiet" href={SITE.x.url}>X {SITE.x.handle}</a>
+      <a class="btn quiet" href={SITE.github.url}>GitHub {SITE.github.handle}</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: clamp(1.75rem, 6vw, 4.5rem); }
+  .who { display: flex; gap: 0.4rem; margin: 0; }
+  h1 {
+    margin: 1rem 0 0;
+    max-width: 13ch;
+    font-size: clamp(2.75rem, 1.2rem + 6.4vw, 6.2rem);
+    font-weight: 750;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .love { display: inline-block; color: var(--accent); transform-origin: 30% 80%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .love { animation: boing 1.1s var(--bounce) 0.5s both; transition: transform 0.6s var(--bounce); }
+    .love:hover { transform: rotate(-4deg) scale(1.06); }
+    @keyframes boing { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } }
+  }
+  .sub { margin: 1.1rem 0 0; max-width: 34rem; font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+
+  /* the apps, equal: one soft key each, in that app's own tint */
+  .keys {
+    list-style: none;
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+    gap: 0.6rem;
+    max-width: 46rem;
+  }
+  .key {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.85rem 0.8rem 0.8rem;
+    border-radius: var(--r-md);
+    background: var(--tint);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.03);
+  }
+  .key .app-icon { width: 40px; height: 40px; margin-bottom: 0.55rem; transition: transform 0.6s var(--bounce); }
+  .key:hover .app-icon { transform: rotate(-8deg) scale(1.08); }
+  .k-love { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .k-name { font-size: 0.8rem; font-weight: 600; color: var(--deep); }
+
+  /* doors */
+  .doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+  .doors li { display: flex; }
+  .door { display: flex; flex-direction: column; gap: 0.3rem; width: 100%; padding: 1.25rem 1.2rem 1.2rem; text-decoration: none; }
+  .d-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+  .d-title { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); font-weight: 720; letter-spacing: -0.035em; line-height: 1.1; }
+  .d-go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--grey-1);
+    font-weight: 600;
+    transition: transform 0.6s var(--bounce), background 0.2s, color 0.2s;
+  }
+  .door:hover .d-go { transform: rotate(-45deg); background: var(--accent); color: #fff; }
+  .d-sub { font-size: 0.92rem; color: var(--ink-2); line-height: 1.35; }
+  .d-peek { margin-top: auto; padding-top: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .p-label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 700; color: var(--ink-3); }
+  .p-text { font-size: 0.9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .icons { display: flex; gap: 0.4rem; }
+  .icons img { width: 34px; height: 34px; }
+  .facts { display: flex; flex-direction: column; gap: 0.3rem; }
+  .facts span { font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.6rem; border-radius: 10px; background: var(--grey-1); align-self: flex-start; }
+
+  /* play is the site's one colour */
+  .d-play { background: var(--accent); color: #fff; }
+  .d-play .d-sub, .d-play .p-label { color: rgb(255 255 255 / 0.82); }
+  .d-play .d-go { background: rgb(255 255 255 / 0.18); }
+  .d-play:hover .d-go { background: #fff; color: var(--accent); }
+
+  .find { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; }
+
+  /* desktop: the apps stack in the right column, beside the line */
+  @media (min-width: 1001px) {
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; column-gap: 3rem; align-items: end; }
+    .hero > :not(.keys) { grid-column: 1; }
+    .keys { grid-column: 2; grid-row: 1 / span 3; align-self: end; grid-template-columns: minmax(0, 1fr); margin: 0; gap: 0.6rem; }
+    .key { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0.9rem; align-items: center; padding: 0.9rem 1rem; }
+    .key .app-icon { grid-row: 1 / span 2; margin: 0; width: 48px; height: 48px; }
+    .k-love { align-self: end; font-size: 1.05rem; }
+    .k-name { align-self: start; }
+  }
+  @media (max-width: 1000px) { .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    h1 { font-size: clamp(2.6rem, 11.5vw, 3.2rem); }
+    .keys { gap: 0.5rem; }
+    .key { padding: 0.75rem 0.7rem; }
+    .key .app-icon { width: 36px; height: 36px; margin-bottom: 0.45rem; }
+    .k-love { font-size: 0.9rem; }
+    .doors { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    .door { padding: 1.05rem 1.05rem 1rem; }
+    .d-peek { padding-top: 0.75rem; }
+  }
+</style>

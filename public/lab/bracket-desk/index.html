@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="stylesheet" href="fonts.css"><meta charset="utf-8"><link rel="icon" href="/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}.site-back{position:relative;z-index:21;font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-decoration:none;white-space:nowrap}.site-back:hover,.site-back:focus-visible{color:var(--safety)}
+</style></head><body>
+<title>Bracket Desk · Jason Victor’s Lab</title>
+<meta name="description" content="Size three metal brackets, then load each one on a test rig until it sags, cracks or passes. An educational approximation.">
+<link rel="canonical" href="https://jwvictor.github.io/lab/bracket-desk/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bracket Desk">
+<meta property="og:description" content="Size three metal brackets, then load each one on a test rig until it sags, cracks or passes. An educational approximation.">
+<meta property="og:url" content="https://jwvictor.github.io/lab/bracket-desk/">
+<meta property="og:image" content="https://jwvictor.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Layout: a design-office desk at night. Desktop is three columns (coach + spec | drawing + rig | calc pad + fatigue + catalogue + log);
+   phones stack the panels under a pinned coach bar that always says what to do next. One deliberate dark world; the calc pad is paper. */
+:root {
+  --bg: #0b0f14;
+  --panel: #121820;
+  --line: #243040;
+  --ink: #dfe6ee;
+  --dim: #7f8c9b;
+  --print: #0d2238;      /* blueprint ground */
+  --cyan: #8fd0ff;       /* blueprint linework */
+  --safety: #ff9a3c;     /* the accent: safety orange */
+  --ok: #4fd18b;
+  --bad: #ff5a52;
+  --coach: #ffd27a;
+  --paper: #e8eedf;
+  --grid: #cddabf;
+  --pencil: #26332b;
+  --redpen: #b8322a;
+  --greenpen: #1d7446;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --sans: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.45; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 0 40px; -webkit-text-size-adjust: 100%; }
+@media (min-width: 420px) { body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--safety); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.desk { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.status { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding-top: 12px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .14em; color: var(--safety); }
+.status .co { color: var(--dim); font-family: var(--display); letter-spacing: .1em; text-transform: uppercase; font-size: 14px; }
+.status .grow { flex: 1; }
+.status .job { font-family: var(--display); font-size: 16px; letter-spacing: .06em; }
+.status .snd { background: none; border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; color: var(--dim); font-size: 13px; min-height: 32px; }
+
+/* Pinned coach bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bg); padding-block: 8px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
+.say { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; max-height: 30vh; overflow-y: auto; }
+.av { width: 34px; height: 34px; border-radius: 50%; background: #2b2414; color: var(--coach); display: grid; place-items: center; font-family: var(--display); font-weight: 700; letter-spacing: .04em; border: 1px solid #5a4a22; }
+.say .t { font-size: 15px; }
+.say .t b { color: var(--coach); font-weight: 600; }
+.say .who { font-family: var(--display); font-size: 13px; letter-spacing: .08em; color: var(--coach); text-transform: uppercase; }
+.say.quiet .av { opacity: .35; }
+.nextrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nexttxt { flex: 1 1 260px; min-width: 0; display: flex; gap: 8px; align-items: baseline; }
+.nexttxt .k { font-family: var(--display); font-weight: 700; color: var(--safety); letter-spacing: .12em; font-size: 14px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.act { min-height: 44px; padding: 0 18px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: .06em; }
+.act.primary { background: var(--safety); color: #1d1104; border-color: var(--safety); }
+.act.ship { background: #1f7a4a; color: #eafff3; border-color: #1f7a4a; }
+.act.choice { border-color: var(--coach); color: var(--coach); background: none; }
+.act[disabled] { opacity: .38; cursor: default; }
+.act.primary:not([disabled]), .act.ship:not([disabled]) { animation: breathe 2.2s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 4px rgba(255,154,60,.22); } }
+
+.grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (min-width: 1000px) {
+  .grid { grid-template-columns: minmax(250px, .8fr) minmax(380px, 1.3fr) minmax(320px, 1fr); align-items: start; }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; min-width: 0; scroll-margin-top: var(--barh, 140px); }
+.ph { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.ph h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--safety); }
+.ph .r { color: var(--dim); font-size: 12px; font-family: var(--mono); }
+.pb { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel.locked .pb { display: none; }
+.panel.locked .ph h2 { color: var(--dim); }
+.panel.locked .ph .r::before { content: "LOCKED"; letter-spacing: .1em; }
+.lit { animation: lightup 1.4s ease; }
+@keyframes lightup { 0% { border-color: var(--safety); box-shadow: 0 0 0 0 rgba(255,154,60,0); } 35% { box-shadow: 0 0 26px 2px rgba(255,154,60,.35); } 100% { box-shadow: none; } }
+
+/* Chat history */
+.chat { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+.msg { font-size: 14px; }
+.msg .w { font-family: var(--display); font-size: 12px; letter-spacing: .08em; color: var(--coach); text-transform: uppercase; display: block; }
+.msg.you .w { color: var(--cyan); }
+.msg.sys { font-family: var(--mono); font-size: 12px; color: var(--safety); }
+.msg b { color: var(--coach); font-weight: 600; }
+
+/* Spec sheet */
+.spec { display: flex; flex-direction: column; gap: 6px; }
+.spec .pn { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: .04em; }
+.spec .pn small { color: var(--dim); font-size: 14px; letter-spacing: .1em; margin-left: 6px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 13px; }
+.kv dt { color: var(--dim); }
+.kv dd { margin: 0; font-family: var(--mono); font-size: 13px; }
+.req { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.req li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: baseline; font-size: 13px; }
+.req .m { font-family: var(--mono); font-weight: 700; }
+.req .v { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .dim { color: var(--dim); }
+
+/* Drawing */
+.print { background: var(--print); border-radius: 3px; border: 1px solid #1d3a58; overflow: hidden; }
+svg { display: block; width: 100%; height: auto; }
+.ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.ctl { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.ctl .lab { font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); display: flex; justify-content: space-between; }
+.ctl .row { display: flex; align-items: center; gap: 6px; }
+.ctl .row button { width: 44px; height: 40px; border-radius: 4px; border: 1px solid var(--line); background: #18202a; font-size: 20px; line-height: 1; }
+.ctl .row .val { flex: 1; text-align: center; font-family: var(--mono); font-size: 17px; }
+.ctl.off { opacity: .45; }
+.ctl.off .row button { cursor: default; }
+.ctl.on { border-color: #4a5a70; }
+.ctl.fresh { animation: lightup 1.4s ease; }
+
+/* Rig */
+.rigwrap { background: #0e131a; border: 1px solid var(--line); border-radius: 3px; position: relative; }
+.reads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rd { border: 1px solid var(--line); border-radius: 3px; padding: 5px 7px; min-width: 0; }
+.rd .k { font-family: var(--display); font-size: 11px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; display: block; }
+.rd .v { font-family: var(--mono); font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+@media (max-width: 520px) { .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.verdict { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: .1em; min-height: 26px; }
+.crackhit { cursor: pointer; }
+
+/* Calc pad: engineering paper */
+.pad { background-color: var(--paper); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 14px 14px; color: var(--pencil); border-radius: 3px; padding: 12px 12px 14px; overflow-x: auto; }
+.pad h3 { margin: 8px 0 4px; font-family: var(--display); font-size: 14px; letter-spacing: .12em; color: #3c5a46; text-transform: uppercase; border-bottom: 1px solid #9fb59a; }
+.pad h3:first-child { margin-top: 0; }
+.pad table { border-collapse: collapse; font-family: var(--mono); font-size: 12px; width: 100%; min-width: 340px; }
+.pad td { padding: 2px 6px 2px 0; vertical-align: baseline; white-space: nowrap; }
+.pad td.f { color: #4b5d51; white-space: normal; overflow-wrap: anywhere; }
+.pad td.res { text-align: right; font-weight: 700; }
+.pad td.c { width: 18px; text-align: center; font-weight: 700; }
+.pad .g { color: var(--greenpen); } .pad .x { color: var(--redpen); }
+.pad .note { font-family: var(--sans); font-size: 12px; color: #4b5d51; margin: 4px 0 0; }
+.pad .empty { font-family: var(--sans); font-size: 13px; color: #4b5d51; }
+
+/* Fatigue, catalogue, log */
+.chart text { font-family: var(--mono); font-size: 9px; fill: var(--dim); }
+.chart .lbl { fill: var(--ink); }
+.cat { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.mat { text-align: left; border: 1px solid var(--line); border-radius: 4px; background: #151c25; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
+.mat .nm { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .03em; }
+.mat .pr { font-family: var(--mono); font-size: 11px; color: var(--dim); line-height: 1.5; }
+.mat.sel { border-color: var(--safety); box-shadow: inset 0 0 0 1px var(--safety); }
+.mat[disabled] { cursor: default; opacity: .55; }
+.mat.sel[disabled] { opacity: 1; }
+.src { font-size: 11px; color: var(--dim); }
+.tablewrap { overflow-x: auto; }
+table.log { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+table.log th { color: var(--dim); font-weight: 400; text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); font-size: 11px; white-space: nowrap; }
+table.log td { padding: 4px 8px 4px 0; border-bottom: 1px solid #19212b; white-space: nowrap; }
+
+/* Overlays */
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(5,8,12,.86); display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; max-width: 620px; width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.card .eyebrow { font-family: var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--safety); font-size: 14px; }
+.card h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 9vw, 54px); line-height: .95; letter-spacing: .02em; text-wrap: balance; }
+.card h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.05; text-wrap: balance; }
+.card p { margin: 0; max-width: 62ch; }
+.formula { font-family: var(--mono); font-size: clamp(20px, 5vw, 28px); color: var(--cyan); background: var(--print); border-radius: 4px; padding: 12px 14px; text-align: center; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.fact { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+.fact .k { font-size: 12px; color: var(--dim); display: block; }
+.fact .v { font-family: var(--mono); font-size: 18px; }
+.terms { display: flex; flex-wrap: wrap; gap: 6px; }
+.term { border: 1px solid var(--coach); color: var(--coach); border-radius: 12px; padding: 2px 10px; font-size: 13px; }
+.card .act { align-self: flex-start; }
+footer { color: var(--dim); font-size: 12px; text-align: center; padding-top: 16px; max-width: 80ch; margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="desk">
+  <div class="status">
+    <a class="site-back" href="/lab/" aria-label="Back to the Lab on Jason Victor's site">← Lab</a>
+    <span class="brand">BRACKET DESK</span>
+    <span class="co">Ostrander Machine Works · Design office</span>
+    <span class="grow"></span>
+    <span class="job" id="jobTag">Job 1 of 3</span>
+    <button class="snd" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+
+  <div class="bar" id="bar">
+    <div class="say" id="say"><div class="av">RC</div><div><span class="who">Rosa Castellanos · senior engineer</span><div class="t" id="sayT">…</div></div></div>
+    <div class="nextrow"><div class="nexttxt"><span class="k">NEXT</span><span id="nextT"></span></div><div class="acts" id="acts"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel" id="p-spec"><div class="ph"><h2>Job sheet</h2><span class="r" id="specR"></span></div><div class="pb" id="spec"></div></section>
+      <section class="panel" id="p-chat"><div class="ph"><h2>Messages</h2><span class="r">Rosa</span></div><div class="pb"><div class="chat" id="chat"></div></div></section>
+    </div>
+    <div class="col">
+      <section class="panel" id="p-drawing"><div class="ph"><h2>Drawing</h2><span class="r" id="drawR"></span></div><div class="pb"><div class="print" id="drawing"></div><div class="ctls" id="ctls"></div></div></section>
+      <section class="panel" id="p-rig"><div class="ph"><h2>Test rig</h2><span class="r" id="rigR">idle</span></div><div class="pb"><div class="rigwrap" id="rig"></div>
+        <div class="reads">
+          <div class="rd"><span class="k">Load</span><span class="v" id="rLoad">0 N</span></div>
+          <div class="rd"><span class="k">Tip deflection</span><span class="v" id="rDefl">0.000 mm</span></div>
+          <div class="rd"><span class="k">Root stress</span><span class="v" id="rStress">0 MPa</span></div>
+          <div class="rd"><span class="k">Cycles</span><span class="v" id="rCyc">0</span></div>
+        </div>
+        <div class="verdict" id="verdict"></div></div></section>
+    </div>
+    <div class="col">
+      <section class="panel locked" id="p-calc"><div class="ph"><h2>Calc pad</h2><span class="r"></span></div><div class="pb"><div class="pad" id="pad"></div></div></section>
+      <section class="panel locked" id="p-fatigue"><div class="ph"><h2>Fatigue</h2><span class="r"></span></div><div class="pb" id="fatigue"></div></section>
+      <section class="panel locked" id="p-cat"><div class="ph"><h2>Catalogue</h2><span class="r"></span></div><div class="pb" id="cat"></div></section>
+      <section class="panel locked" id="p-log"><div class="ph"><h2>Test log</h2><span class="r"></span></div><div class="pb"><div class="tablewrap" id="log"></div></div></section>
+    </div>
+  </div>
+  <footer>Physics: Euler–Bernoulli beam theory, von Mises, eccentric bolt-group shear and the Marin / S–N / modified Goodman fatigue method from Shigley's <i>Mechanical Engineering Design</i> (10th ed.); shoulder-fillet stress concentration from Roark's <i>Formulas for Stress and Strain</i>, Table 6-1. Materials: Shigley Tables A-20 and A-21 (1018, 4140) and the ASM data sheet for 6061-T6. Prices are illustrative. A training simulator, not a substitute for a qualified engineer's sign-off.</footer>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="card" id="sheetCard"></div></div>
+
+<script>
+// Bracket Desk engine: published closed-form models only. SI throughout (N, mm, MPa).
+// Sources: Shigley's Mechanical Engineering Design, 10th ed. (Budynas & Nisbett), ch. 3, 4, 6, 8;
+// Roark's Formulas for Stress and Strain, 8th ed., Table 6-1 III.1b (shoulder fillets, in-plane bending);
+// ASM / MatWeb data sheet for 6061-T6.
+const Engine = (() => {
+  const KPSI = 6.894757; // MPa per kpsi
+  const IN = 25.4;
+
+  // Materials. Steel: Shigley Table A-20 (ASTM minimum, 1018) and A-21 (mean, 4140); E from Table A-5.
+  // 6061-T6: ASM Aerospace Specification Metals data sheet (fatigue 96.5 MPa at 5e8 cycles, R.R. Moore).
+  // Prices are illustrative small-quantity plate prices, not quotes.
+  const MATERIALS = {
+    "6061-T6": { name: "6061-T6 aluminium", kind: "al", Sut: 310, Sy: 276, E: 68900, rho: 2.70, Sf5e8: 96.5, usdPerKg: 9.0, cut: 8, src: "ASM / MatWeb 6061-T6" },
+    "1018-CD": { name: "AISI 1018 cold-drawn", kind: "steel", Sut: 440, Sy: 370, E: 207000, rho: 7.85, usdPerKg: 2.6, cut: 10, src: "Shigley Table A-20" },
+    "4140-QT": { name: "AISI 4140 Q&T 540 °C", kind: "steel", Sut: 951, Sy: 834, E: 207000, rho: 7.85, usdPerKg: 5.5, cut: 16, src: "Shigley Table A-21" },
+  };
+
+  // ISO 898-1 property class 8.8 (Shigley Table 8-11): Sp 600, Sut 830, Sy 660 MPa. Shoulder in the shear plane.
+  const BOLTS = {
+    M5: { d: 5, usd: 0.35 }, M6: { d: 6, usd: 0.40 }, M8: { d: 8, usd: 0.55 }, M10: { d: 10, usd: 0.80 }, M12: { d: 12, usd: 1.10 },
+  };
+  const BOLT_SY = 660;
+
+  // Bracket geometry: a profile-cut plate. A root tab (depth D = h + 2*SHOULDER, length TAB) bolts flat to the frame
+  // through a line of bolts at PITCH along the arm axis; the arm (depth h, length L) carries the tip load in its plane.
+  const SHOULDER = 12, TAB = 70, PITCH = 30;
+
+  // Surface factor ka = a Sut^b (Shigley Table 6-2, Sut in MPa).
+  const SURFACE = { ground: [1.58, -0.085], machined: [4.51, -0.265], "hot-rolled": [57.7, -0.718], forged: [272, -0.995] };
+  const ka = (Sut, finish = "machined") => SURFACE[finish][0] * Math.pow(Sut, SURFACE[finish][1]);
+  // Size factor (Eq. 6-20) on an equivalent diameter; non-rotating rectangle de = 0.808 sqrt(h b) (Eq. 6-25).
+  const kbOf = (d) => d <= 7.62 ? 1 : d <= 51 ? 1.24 * Math.pow(d, -0.107) : 1.51 * Math.pow(d, -0.157);
+  const deRect = (h, b) => 0.808 * Math.sqrt(h * b);
+  // Reliability factor (Table 6-5).
+  const KE = { 50: 1, 90: 0.897, 95: 0.868, 99: 0.814 };
+  // Fatigue strength fraction f at 1e3 cycles (curve fit to Fig. 6-18 for 70 <= Sut <= 200 kpsi; 0.9 below).
+  function fFrac(Sut) {
+    const s = Sut / KPSI;
+    if (s < 70) return 0.9;
+    return 1.06 - 2.8e-3 * s + 6.9e-6 * s * s;
+  }
+  // Notch sensitivity. Steel: Neuber, Eq. 6-34 with sqrt(a) from Eq. 6-35a (bending/axial, Sut in kpsi, r in inches).
+  // Aluminium: Peterson's q = 1/(1 + a/r), a = 0.635 mm (0.025 in) for wrought aluminium alloys.
+  function notchQ(mat, r) {
+    if (r <= 0) return 1;
+    if (mat.kind === "al") return 1 / (1 + 0.635 / r);
+    const s = mat.Sut / KPSI;
+    const sa = 0.246 - 3.08e-3 * s + 1.51e-5 * s * s - 2.67e-8 * s * s * s;
+    return 1 / (1 + sa / Math.sqrt(r / IN));
+  }
+  // Roark Table 6-1 III.1b: opposite shoulder fillets in a stepped flat bar, in-plane bending, sigma_nom = 6M/(t d^2).
+  // hs = shoulder height (D - d)/2. Valid 0.1 <= hs/r <= 20 (clamped).
+  function ktShoulderBending(hs, r, D) {
+    const x = Math.min(20, Math.max(0.1, hs / r)), s = Math.sqrt(x), u = 2 * hs / D;
+    const C = x <= 2
+      ? [1.006 + 0.967 * s + 0.013 * x, -0.270 - 2.372 * s + 0.708 * x, 0.662 + 1.157 * s - 0.908 * x, -0.405 + 0.249 * s - 0.200 * x]
+      : [1.058 + 1.002 * s - 0.038 * x, -3.652 + 1.639 * s - 0.436 * x, 6.170 - 5.687 * s + 1.175 * x, -2.558 + 3.046 * s - 0.701 * x];
+    return C[0] + C[1] * u + C[2] * u * u + C[3] * u * u * u;
+  }
+
+  // Endurance limit and S-N curve (Eqs. 6-8, 6-13..6-18). Returns Sf(N) for the modified part.
+  function fatigueModel(mat, { finish = "machined", de, kb, kc = 1, kd = 1, rel = 90, f: fIn } = {}) {
+    const m = { ka: ka(mat.Sut, finish), kb: kb ?? kbOf(de), kc, kd, ke: KE[rel] };
+    const k = m.ka * m.kb * m.kc * m.kd * m.ke;
+    const f = fIn ?? (mat.kind === "al" ? 0.9 : fFrac(mat.Sut));
+    let a, b, Se = null, Nk;
+    if (mat.kind === "al") {
+      // No endurance limit: straight log-log line from (1e3, f Sut) to (5e8, k * Sf'), continued beyond.
+      const Sf = k * mat.Sf5e8;
+      b = Math.log10(Sf / (f * mat.Sut)) / Math.log10(5e8 / 1e3);
+      a = f * mat.Sut / Math.pow(1e3, b);
+      Nk = Infinity;
+    } else {
+      const SeP = mat.Sut <= 1400 ? 0.5 * mat.Sut : 700;
+      Se = k * SeP;
+      a = (f * mat.Sut) ** 2 / Se;
+      b = -Math.log10(f * mat.Sut / Se) / 3;
+      Nk = 1e6;
+    }
+    const Sf = (N) => {
+      if (N < 1e3) return mat.Sut * Math.pow(N, Math.log10(f) / 3); // Eq. 6-17, low-cycle
+      if (Se !== null && N >= Nk) return Se;
+      return a * Math.pow(N, b);
+    };
+    const life = (srev) => { // cycles to failure for a completely reversed stress
+      if (srev <= 0) return Infinity;
+      if (Se !== null && srev <= Se) return Infinity;
+      if (srev >= f * mat.Sut) return Math.max(1, Math.pow(srev / mat.Sut, 3 / Math.log10(f)));
+      return Math.pow(srev / a, 1 / b);
+    };
+    return { ...m, k, f, a, b, Se, Sf, life };
+  }
+
+  // Bolt group in eccentric shear (Shigley Sec. 8-12): n bolts in a line at pitch p, load P at lever e from the centroid.
+  function boltGroup(P, e, n, p) {
+    const rs = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * p);
+    const sum = rs.reduce((s, r) => s + r * r, 0);
+    const rmax = Math.max(...rs.map(Math.abs));
+    const primary = P / n, secondary = sum > 0 ? P * e * rmax / sum : 0;
+    return { primary, secondary, Fmax: primary + secondary, M: P * e };
+  }
+
+  // Full evaluation of a design against a job.
+  function evaluate(d, job) {
+    const mat = MATERIALS[d.mat], bolt = BOLTS[d.bolt];
+    const { t, h, r } = d, L = job.L;
+    const D = h + 2 * SHOULDER;
+    const I = t * h ** 3 / 12, c = h / 2, A = t * h;
+    const Pmax = Math.max(Math.abs(job.Pmax), Math.abs(job.Pmin));
+    // Static, at the shoulder (M = P L). Euler-Bernoulli cantilever fixed at the shoulder (Shigley Table A-9-1).
+    const M = Pmax * L;
+    const sigma = M * c / I;
+    const tau = 1.5 * Pmax / A;
+    const vm = Math.max(sigma, Math.sqrt(3) * tau); // von Mises at outer fibre (sigma) vs neutral axis (sqrt3 tau)
+    const ny = mat.Sy / vm;
+    const defl = Pmax * L ** 3 / (3 * mat.E * I);
+    // Bolts: eccentric shear, lever from the bolt-group centroid (mid-tab) to the load.
+    const e = L + TAB / 2;
+    const bg = boltGroup(Pmax, e, d.nb, PITCH);
+    const As = Math.PI * bolt.d ** 2 / 4;
+    const tauB = bg.Fmax / As;
+    const nShear = 0.577 * BOLT_SY / tauB;
+    const sigBr = bg.Fmax / (bolt.d * t);
+    const nBear = Math.min(mat.Sy, BOLT_SY) / sigBr;
+    // Fatigue at the shoulder fillet.
+    const Kt = ktShoulderBending(SHOULDER, r, D);
+    const q = notchQ(mat, r);
+    const Kf = 1 + q * (Kt - 1);
+    const sMax = 6 * job.Pmax * L / (t * h * h), sMin = 6 * job.Pmin * L / (t * h * h);
+    const sa = Kf * Math.abs(sMax - sMin) / 2, sm = Kf * (sMax + sMin) / 2;
+    const fm = fatigueModel(mat, { de: deRect(h, t), rel: job.rel ?? 90 });
+    const smPos = Math.max(0, sm);
+    const srev = smPos >= mat.Sut ? Infinity : smPos > 0 ? sa / (1 - smPos / mat.Sut) : sa; // Goodman equivalent completely reversed stress
+    const N = smPos >= mat.Sut ? 1 : fm.life(srev);
+    const Sref = fm.Se ?? fm.Sf(job.cycles); // endurance limit, or fatigue strength at the required life (aluminium)
+    const nf = 1 / (sa / Sref + smPos / mat.Sut); // modified Goodman factor of safety
+    // Mass and cost: arm + tab, less bolt holes.
+    const area = L * h + TAB * D - d.nb * Math.PI * (bolt.d + 1) ** 2 / 4;
+    const mass = area * t * mat.rho / 1000; // g
+    const cost = mass / 1000 * mat.usdPerKg + mat.cut + d.nb * bolt.usd;
+    return { mat, bolt, D, I, M, sigma, tau, vm, ny, defl, e, bg, As, tauB, nShear, sigBr, nBear, Kt, q, Kf, sMax, sMin, sa, sm, srev, N, fm, Sref, nf, mass, cost, slender: h / t };
+  }
+
+  return { MATERIALS, BOLTS, BOLT_SY, SHOULDER, TAB, PITCH, KPSI, ka, kbOf, deRect, KE, fFrac, notchQ, ktShoulderBending, fatigueModel, boltGroup, evaluate };
+})();
+
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmt = (x, d = 0) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtN = (n) => n === Infinity ? "∞" : n >= 1e6 ? fmt(n / 1e6, n >= 1e7 ? 0 : 1) + " M" : fmt(n);
+  const E = Engine;
+
+  // ---------- Jobs ----------
+  const JOBS = [
+    { id: "MB-1", name: "Camera arm", where: "Inspection station 4", L: 200, Pmax: 600, Pmin: 600, cycles: 0,
+      what: "Holds a 600 N inspection camera 200 mm out from the frame.", load: "600 N, static",
+      req: ["ny", "defl", "slender"], defl: 0.5, start: { mat: "6061-T6", t: 10, h: 20, r: 6, nb: 2, bolt: "M8" } },
+    { id: "MB-2", name: "Shaker arm", where: "Test lab, Shaker 2", L: 150, Pmax: 1200, Pmin: 0, cycles: 1e7, hz: 20,
+      what: "Carries the shaker's push rod. 0 → 1,200 N, twenty times a second, all shift.", load: "0 → 1,200 N at 20 Hz",
+      req: ["ny", "nf", "bshear", "bbear"], start: { mat: "1018-CD", t: 10, h: 18, r: 0.6, nb: 2, bolt: "M8" } },
+    { id: "MB-3", name: "Press-feed arm", where: "Press line 1", L: 180, Pmax: 1600, Pmin: 200, cycles: 1e8, hz: 3,
+      what: "Feeds blanks into the press. 200 → 1,600 N every stroke, 100 million strokes over its life.", load: "200 → 1,600 N, 10⁸ cycles",
+      req: ["ny", "defl", "slender", "nf", "bshear", "bbear"], defl: 0.6, start: { mat: "1018-CD", t: 8, h: 30, r: 0.6, nb: 2, bolt: "M6" } },
+  ];
+  const T_STOCK = [4, 5, 6, 8, 10, 12, 16, 20];
+  const R_STOCK = [0.6, 1, 2, 3, 4, 6, 8, 10, 12];
+  const B_SIZES = Object.keys(E.BOLTS);
+
+  const S = { j: 0, job: JOBS[0], d: { ...JOBS[0].start }, ctl: new Set(), tests: [], last: null, hotView: false, rig: { defl: 0, crack: 0, broken: false, wobble: 0 }, attempts: 0, sound: true };
+  const res = () => E.evaluate(S.d, S.job);
+  const key = (d) => JSON.stringify(d);
+
+  function specLines(job, r, d) {
+    const L = {
+      ny: { label: "Static factor of safety (von Mises) ≥ 2.0", ok: r.ny >= 2, v: r.ny.toFixed(2) },
+      defl: { label: `Tip deflection ≤ ${job.defl} mm`, ok: r.defl <= job.defl, v: r.defl.toFixed(3) + " mm" },
+      slender: { label: "Depth ≤ 10 × thickness (lateral buckling)", ok: d.h / d.t <= 10, v: (d.h / d.t).toFixed(1) + "×" },
+      nf: { label: `Fatigue factor of safety (Goodman) ≥ 1.2${job.cycles >= 1e8 ? " at 10⁸ cycles" : ", infinite life"}`, ok: r.nf >= 1.2, v: r.nf.toFixed(2) },
+      bshear: { label: "Bolt shear factor of safety ≥ 2.0", ok: r.nShear >= 2, v: r.nShear.toFixed(2) },
+      bbear: { label: "Bearing factor of safety ≥ 2.0", ok: r.nBear >= 2, v: r.nBear.toFixed(2) },
+    };
+    return job.req.map((k) => ({ k, ...L[k] }));
+  }
+  const staticKeys = ["ny", "defl", "slender", "bshear", "bbear"];
+
+  // ---------- Sound ----------
+  let ac = null;
+  function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } } return ac; }
+  function tone(f, dur, type = "sine", vol = 0.05, delay = 0) {
+    if (!S.sound) return; const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + delay;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function crackSound() {
+    if (!S.sound) return; const a = audio(); if (!a) return;
+    const n = a.sampleRate * 0.5, buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = 0.35; s.connect(g).connect(a.destination); s.start();
+    tone(90, 0.4, "square", 0.05);
+  }
+  let hum = null;
+  function humOn(f = 55) { if (!S.sound) return; const a = audio(); if (!a || hum) return; const o = a.createOscillator(), g = a.createGain(); o.type = "sawtooth"; o.frequency.value = f; g.gain.value = 0.012; o.connect(g).connect(a.destination); o.start(); hum = { o, g }; }
+  function humOff() { if (hum) { try { hum.o.stop(); } catch {} hum = null; } }
+  const click = () => tone(1400, 0.03, "square", 0.02);
+  const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+  $("snd").onclick = () => { S.sound = !S.sound; $("snd").textContent = S.sound ? "Sound on" : "Sound off"; $("snd").setAttribute("aria-pressed", S.sound); if (!S.sound) humOff(); };
+
+  // ---------- Coach ----------
+  function addMsg(cls, who, html) {
+    const m = document.createElement("div"); m.className = "msg " + cls;
+    m.innerHTML = who ? `<span class="w">${who}</span>${html}` : html;
+    $("chat").appendChild(m); $("chat").scrollTop = $("chat").scrollHeight;
+  }
+  async function say(html, wait = 900) {
+    $("say").classList.remove("quiet");
+    $("sayT").innerHTML = html; addMsg("", "Rosa", html); tone(660, 0.06, "sine", 0.02);
+    measureBar();
+    await sleep(reduced ? 150 : Math.min(2600, wait + html.length * 12));
+  }
+  function sys(text) { addMsg("sys", "", "▸ " + text); }
+  function quiet(text) { $("say").classList.add("quiet"); $("sayT").innerHTML = text; measureBar(); }
+  // Present the next step and its buttons; resolves with the chosen key.
+  let actResolve = null, actSpec = null;
+  function act(next, buttons) {
+    actSpec = { next, buttons };
+    renderActs();
+    return new Promise((r) => { actResolve = r; });
+  }
+  function renderActs() {
+    const box = $("acts"); box.innerHTML = "";
+    if (!actSpec) { $("nextT").textContent = ""; return; }
+    $("nextT").textContent = typeof actSpec.next === "function" ? actSpec.next() : actSpec.next;
+    for (const b of actSpec.buttons) {
+      const el = document.createElement("button"); el.type = "button";
+      el.className = "act " + (b.cls || "primary"); el.textContent = b.label;
+      const dis = b.enabled ? !b.enabled() : false; el.disabled = dis;
+      el.onclick = () => { if (el.disabled || !actResolve) return; audio(); click(); const r = actResolve; actResolve = null; actSpec = null; box.innerHTML = ""; $("nextT").textContent = "…"; if (b.you) addMsg("you", "You", b.you); r(b.k); };
+      box.appendChild(el);
+    }
+    measureBar();
+  }
+  function measureBar() { requestAnimationFrame(() => document.documentElement.style.setProperty("--barh", $("bar").offsetHeight + 10 + "px")); }
+  addEventListener("resize", measureBar);
+  function show(id) { if (innerWidth < 1000) $(id).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }
+  function unlock(id, label) {
+    const p = $(id); if (!p.classList.contains("locked")) return;
+    p.classList.remove("locked"); p.classList.remove("lit"); void p.offsetWidth; p.classList.add("lit");
+    if (label) sys(label + " unlocked"); tone(880, 0.12, "triangle", 0.04); tone(1320, 0.18, "triangle", 0.03, 0.1);
+    renderAll();
+  }
+  function setCtl(list, fresh = true) { S.ctl = new Set(list); renderCtls(fresh ? list : []); }
+
+  // ---------- Drawing geometry ----------
+  function geom(d, job, W = 420) {
+    const s = 320 / (E.TAB + job.L);
+    const x0 = 44, x1 = x0 + E.TAB * s, xt = x1 + job.L * s, y0 = 112;
+    const D = (d.h + 2 * E.SHOULDER) * s, h = d.h * s, rr = Math.max(0.8, Math.min(d.r, E.SHOULDER) * s);
+    return { s, x0, x1, xt, y0, D, h, rr };
+  }
+  function outline(g, w) {
+    // w(x) = downward deflection (px) of the arm centreline at x.
+    const { x0, x1, xt, y0, D, h, rr } = g, pts = [];
+    const top = (x) => y0 - h / 2 + w(x), bot = (x) => y0 + h / 2 + w(x);
+    let p = `M${x0},${y0 - D / 2} L${x1},${y0 - D / 2} L${x1},${y0 - h / 2 - rr} A${rr},${rr} 0 0 0 ${x1 + rr},${top(x1 + rr)}`;
+    const N = 24;
+    for (let i = 1; i <= N; i++) { const x = x1 + rr + (xt - x1 - rr) * i / N; p += ` L${x.toFixed(2)},${top(x).toFixed(2)}`; }
+    p += ` L${xt},${bot(xt).toFixed(2)}`;
+    for (let i = N - 1; i >= 0; i--) { const x = x1 + rr + (xt - x1 - rr) * i / N; p += ` L${x.toFixed(2)},${bot(x).toFixed(2)}`; }
+    p += ` A${rr},${rr} 0 0 0 ${x1},${y0 + h / 2 + rr} L${x1},${y0 + D / 2} L${x0},${y0 + D / 2} Z`;
+    return p;
+  }
+  function bolts(g, d) {
+    const cx = g.x0 + E.TAB * g.s / 2, n = d.nb, rb = Math.max(2.4, E.BOLTS[d.bolt].d * g.s / 2);
+    return Array.from({ length: n }, (_, i) => ({ x: cx + (i - (n - 1) / 2) * E.PITCH * g.s, y: g.y0, r: rb }));
+  }
+
+  function renderDrawing() {
+    const d = S.d, job = S.job, g = geom(d, job), r = res();
+    const c = "var(--cyan)";
+    const dimY = g.y0 + g.D / 2 + 22;
+    const hx = g.x1 + (g.xt - g.x1) * 0.62;
+    const B = bolts(g, d);
+    $("drawing").innerHTML = `<svg viewBox="0 0 420 250" role="img" aria-label="Drawing of bracket ${job.id}: plate ${d.t} mm, depth ${d.h} mm, fillet radius ${d.r} mm">
+      <defs><pattern id="hatchB" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2c5577" stroke-width="1"/></pattern>
+      <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L7,4 L0,7 z" fill="#8fd0ff"/></marker></defs>
+      <rect x="0" y="0" width="420" height="250" fill="var(--print)"/>
+      <path d="${outline(g, () => 0)}" fill="url(#hatchB)" stroke="${c}" stroke-width="1.3"/>
+      ${B.map((b) => `<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="var(--print)" stroke="${c}" stroke-width="1"/><path d="M${b.x - b.r - 3},${b.y} h${2 * b.r + 6} M${b.x},${b.y - b.r - 3} v${2 * b.r + 6}" stroke="${c}" stroke-width=".5" stroke-dasharray="3 2"/>`).join("")}
+      <line x1="${g.x0 - 8}" y1="${g.y0}" x2="${g.xt + 8}" y2="${g.y0}" stroke="${c}" stroke-width=".5" stroke-dasharray="10 3 2 3"/>
+      <line x1="${g.x1}" y1="${dimY - 8}" x2="${g.x1}" y2="${dimY + 4}" stroke="${c}" stroke-width=".6"/><line x1="${g.xt}" y1="${g.y0 + g.h / 2 + 4}" x2="${g.xt}" y2="${dimY + 4}" stroke="${c}" stroke-width=".6"/>
+      <line x1="${g.x1}" y1="${dimY}" x2="${g.xt}" y2="${dimY}" stroke="${c}" stroke-width=".8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="${(g.x1 + g.xt) / 2}" y="${dimY - 4}" fill="${c}" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">L ${job.L}</text>
+      <line x1="${hx}" y1="${g.y0 - g.h / 2}" x2="${hx}" y2="${g.y0 + g.h / 2}" stroke="#ffd27a" stroke-width=".9" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="${hx + 6}" y="${g.y0 - 4}" fill="#ffd27a" font-family="JetBrains Mono, monospace" font-size="11">h ${d.h}</text>
+      <line x1="${g.x0 - 14}" y1="${g.y0 - g.D / 2}" x2="${g.x0 - 14}" y2="${g.y0 + g.D / 2}" stroke="${c}" stroke-width=".7" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="${g.x0 - 18}" y="${g.y0 - g.D / 2 - 6}" fill="${c}" font-family="JetBrains Mono, monospace" font-size="9">D ${d.h + 24}</text>
+      <path d="M${g.x1 + g.rr * 0.3},${g.y0 - g.h / 2 - g.rr * 0.3} L${g.x1 + 28},${g.y0 - g.D / 2 - 18} h26" fill="none" stroke="#ffd27a" stroke-width=".8"/>
+      <text x="${g.x1 + 30}" y="${g.y0 - g.D / 2 - 21}" fill="#ffd27a" font-family="JetBrains Mono, monospace" font-size="11">R${d.r} TYP</text>
+      <path d="M${g.xt},${g.y0 + g.h / 2 + 2} v34" stroke="#ff9a3c" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="${g.xt - 4}" y="${g.y0 + g.h / 2 + 50}" fill="#ff9a3c" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">P ${job.Pmin !== job.Pmax ? fmt(job.Pmin) + "→" : ""}${fmt(job.Pmax)} N</text>
+      <g font-family="JetBrains Mono, monospace" font-size="8.5" fill="${c}">
+        <rect x="236" y="206" width="178" height="38" fill="none" stroke="${c}" stroke-width=".7"/>
+        <line x1="236" y1="219" x2="414" y2="219" stroke="${c}" stroke-width=".5"/><line x1="330" y1="206" x2="330" y2="244" stroke="${c}" stroke-width=".5"/>
+        <text x="240" y="215">${job.id} ${job.name.toUpperCase()}</text><text x="334" y="215">MASS ${fmt(r.mass)} g</text>
+        <text x="240" y="229">${E.MATERIALS[d.mat].name.replace("AISI ", "").toUpperCase()}</text><text x="334" y="229">PLATE t ${d.t}</text>
+        <text x="240" y="240">${d.nb}× ${d.bolt} CL 8.8 · mm</text><text x="334" y="240">COST $${r.cost.toFixed(2)}</text>
+      </g>
+      <text x="8" y="16" fill="#5d8bb0" font-family="JetBrains Mono, monospace" font-size="8.5">PROFILE-CUT PLATE · ALL EDGES MACHINED · DIMENSIONS mm</text>
+    </svg>`;
+    $("drawR").textContent = `${job.id} · rev ${String.fromCharCode(65 + Math.min(25, S.tests.filter((t) => t.j === S.j).length))}`;
+  }
+
+  // ---------- Controls ----------
+  const CTL = {
+    h: { lab: "Depth h", unit: "mm", get: () => S.d.h, step: (dir) => { S.d.h = Math.max(10, Math.min(80, S.d.h + 2 * dir)); } },
+    t: { lab: "Thickness t", unit: "mm", get: () => S.d.t, step: (dir) => { const i = T_STOCK.indexOf(S.d.t); S.d.t = T_STOCK[Math.max(0, Math.min(T_STOCK.length - 1, i + dir))]; } },
+    r: { lab: "Fillet radius r", unit: "mm", get: () => S.d.r, step: (dir) => { const i = R_STOCK.indexOf(S.d.r); S.d.r = R_STOCK[Math.max(0, Math.min(R_STOCK.length - 1, i + dir))]; } },
+    bolt: { lab: "Bolt size", unit: "8.8", get: () => S.d.bolt, step: (dir) => { const i = B_SIZES.indexOf(S.d.bolt); S.d.bolt = B_SIZES[Math.max(0, Math.min(B_SIZES.length - 1, i + dir))]; } },
+    nb: { lab: "Bolt count", unit: "", get: () => S.d.nb, step: (dir) => { S.d.nb = Math.max(2, Math.min(3, S.d.nb + dir)); } },
+  };
+  function renderCtls(fresh = []) {
+    const order = S.j === 0 ? ["h", "t", "r"] : ["h", "t", "r", "bolt", "nb"];
+    $("ctls").innerHTML = order.map((k) => {
+      const c = CTL[k], on = S.ctl.has(k);
+      return `<div class="ctl ${on ? "on" : "off"} ${fresh.includes(k) ? "fresh" : ""}"><span class="lab"><span>${c.lab}</span><span>${on ? c.unit : "🔒 " + c.unit}</span></span>
+        <div class="row"><button type="button" data-k="${k}" data-d="-1" aria-label="Decrease ${c.lab}" ${on ? "" : "disabled"}>−</button><span class="val">${c.get()}</span><button type="button" data-k="${k}" data-d="1" aria-label="Increase ${c.lab}" ${on ? "" : "disabled"}>+</button></div></div>`;
+    }).join("");
+  }
+  $("ctls").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]"); if (!b || b.disabled) return;
+    audio(); click(); CTL[b.dataset.k].step(+b.dataset.d); S.rig = { defl: 0, crack: 0, broken: false, wobble: 0 }; $("verdict").textContent = ""; $("rigR").textContent = "idle";
+    renderAll(); renderCtls();
+  });
+
+  // ---------- Rig ----------
+  function stressColor(f) {
+    // 0 → cool steel blue, 0.5 → amber, 1 → red
+    const c = (a, b, t) => Math.round(a + (b - a) * t);
+    const t = Math.max(0, Math.min(1, f));
+    const A = [56, 92, 128], B = [255, 190, 60], C = [255, 70, 60];
+    const [p, q, u] = t < 0.5 ? [A, B, t * 2] : [B, C, (t - 0.5) * 2];
+    return `rgb(${c(p[0], q[0], u)},${c(p[1], q[1], u)},${c(p[2], q[2], u)})`;
+  }
+  function renderRig() {
+    const d = S.d, job = S.job, g = geom(d, job), r = res(), R = S.rig;
+    const L = g.xt - g.x1;
+    const w = (x) => { const xi = Math.max(0, (x - g.x1) / L); return R.defl * xi * xi * (3 - xi) / 2; };
+    const loadFrac = R.load ?? 0;
+    const sr = (R.load ? r.sigma * loadFrac : 0) / r.mat.Sy;
+    const metal = r.mat.kind === "al" ? "#9aa7b4" : "#7d8792";
+    const B = bolts(g, d);
+    const xc = g.x1 + g.rr * 0.35, yc = g.y0 - g.h / 2 - g.rr * 0.35;
+    const crackLen = R.crack * g.h * 0.9;
+    let crackPath = "";
+    if (R.crack > 0) { let y = yc, x = xc, p = `M${x},${y}`; const n = 7; for (let i = 1; i <= n; i++) { x = xc + (i % 2 ? 1.6 : -1.2); y = yc + crackLen * i / n; p += ` L${x.toFixed(1)},${y.toFixed(1)}`; } crackPath = p; }
+    const armT = R.broken ? `rotate(24 ${xc} ${g.y0}) translate(0 60)` : "";
+    const hot = S.hotView;
+    const peak = r.Kt;
+    $("rig").innerHTML = `<svg viewBox="0 0 420 220" role="img" aria-label="Test rig: bracket bolted to fixture, actuator at tip">
+      <defs>
+        <pattern id="hatchW" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#3a4656" stroke-width="1.2"/></pattern>
+        <linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="${g.x0}" y1="0" x2="${g.xt}" y2="0">
+          <stop offset="0" stop-color="${R.load ? stressColor(sr * 0.25) : metal}"/>
+          <stop offset="${((g.x1 - g.x0) / (g.xt - g.x0)).toFixed(3)}" stop-color="${R.load ? stressColor(sr) : metal}"/>
+          <stop offset="1" stop-color="${R.load ? stressColor(0) : metal}"/>
+        </linearGradient>
+        <radialGradient id="hs"><stop offset="0" stop-color="#ff3b30" stop-opacity=".95"/><stop offset=".5" stop-color="#ffb02e" stop-opacity=".5"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+        <clipPath id="cRoot"><rect x="0" y="0" width="${xc}" height="220"/></clipPath>
+        <clipPath id="cArm"><rect x="${xc}" y="0" width="${420 - xc}" height="220"/></clipPath>
+      </defs>
+      <rect x="0" y="0" width="420" height="220" fill="#0e131a"/>
+      <rect x="${g.x0 - 30}" y="16" width="30" height="190" fill="url(#hatchW)" stroke="#3a4656"/>
+      <text x="${g.x0 - 26}" y="12" fill="#5c6878" font-family="JetBrains Mono, monospace" font-size="8">FIXTURE</text>
+      <g clip-path="url(#cRoot)"><path d="${outline(g, w)}" fill="url(#sg)" stroke="#c9d3de" stroke-width=".8"/></g>
+      <g style="transition: transform .9s cubic-bezier(.5,0,.8,.6), opacity .9s" transform="${armT}" opacity="${R.broken ? 0.55 : 1}"><g clip-path="url(#cArm)"><path d="${outline(g, w)}" fill="url(#sg)" stroke="#c9d3de" stroke-width=".8"/></g></g>
+      ${B.map((b) => `<circle cx="${b.x}" cy="${b.y}" r="${b.r + 1.5}" fill="#2a323c" stroke="#9aa5b1" stroke-width=".8"/><circle cx="${b.x}" cy="${b.y}" r="${Math.max(1, b.r * 0.45)}" fill="#11161c"/>`).join("")}
+      ${hot ? `<circle cx="${xc}" cy="${yc}" r="${6 + peak * 5}" fill="url(#hs)"/><circle cx="${xc}" cy="${g.y0 + g.h / 2 + g.rr * 0.35}" r="${6 + peak * 5}" fill="url(#hs)" opacity=".7"/>
+        <text x="${xc + 8}" y="${yc - 10 - peak * 3}" fill="#ffd27a" font-family="JetBrains Mono, monospace" font-size="10">peak ×${r.Kt.toFixed(2)} (Kt)</text>` : ""}
+      ${crackPath ? `<path d="${crackPath}" fill="none" stroke="#ff3b30" stroke-width="1.8"/>` : ""}
+      ${R.crack > 0 ? `<circle class="crackhit" id="crackHit" cx="${xc}" cy="${yc + crackLen / 2}" r="22" fill="transparent"/>` : ""}
+      ${R.pulse ? `<circle cx="${xc}" cy="${yc}" r="14" fill="none" stroke="#ff9a3c" stroke-width="2"><animate attributeName="r" values="10;22;10" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>` : ""}
+      ${R.broken ? "" : `<g transform="translate(0 ${w(g.xt).toFixed(2)})"><rect x="${g.xt - 6}" y="${g.y0 + g.h / 2}" width="12" height="6" fill="#5c6878"/><rect x="${g.xt - 2.5}" y="${g.y0 + g.h / 2 + 6}" width="5" height="${200 - g.y0 - g.h / 2 - 6}" fill="#8a96a3"/></g>`}
+      <rect x="${g.xt - 14}" y="196" width="28" height="22" fill="#2a323c" stroke="#5c6878"/>
+      <text x="${g.xt + 18}" y="212" fill="#5c6878" font-family="JetBrains Mono, monospace" font-size="8">ACTUATOR</text>
+      ${R.defl > 0.01 && !R.broken ? `<text x="8" y="214" fill="#5c6878" font-family="JetBrains Mono, monospace" font-size="8">deflection drawn ×${R.scale ?? 20}</text>` : ""}
+      ${R.broken ? `<text x="${xc + 10}" y="${g.y0 + 4}" fill="#ff5a52" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18" letter-spacing="2">FRACTURE</text>` : ""}
+    </svg>`;
+    const hit = document.getElementById("crackHit");
+    if (hit) hit.addEventListener("click", () => { if (crackTapResolve) { const f = crackTapResolve; crackTapResolve = null; f(); } });
+  }
+  let crackTapResolve = null;
+  function setReads(load, defl, stress, cyc) {
+    $("rLoad").textContent = fmt(load) + " N"; $("rDefl").textContent = defl.toFixed(3) + " mm";
+    $("rStress").textContent = fmt(stress) + " MPa"; $("rCyc").textContent = typeof cyc === "string" ? cyc : fmtN(cyc);
+  }
+
+  async function staticTest(silent) {
+    const r = res(), job = S.job, d = S.d;
+    show("p-rig"); $("rigR").textContent = "static proof load"; $("verdict").textContent = "";
+    const scale = 20, maxPx = 64;
+    humOn(48);
+    const T = reduced ? 1 : 1300, t0 = performance.now();
+    const yielded = r.ny < 1, sheared = r.nShear < 1;
+    while (true) {
+      const p = Math.min(1, (performance.now() - t0) / T), e = 1 - Math.pow(1 - p, 3);
+      const defl = r.defl * e;
+      S.rig = { load: e, defl: Math.min(maxPx, defl * scale), crack: 0, broken: false, scale };
+      renderRig(); setReads(job.Pmax * e, defl, r.sigma * e, 1);
+      if (p >= 1) break; await sleep(16);
+    }
+    humOff();
+    if (yielded) { S.rig.defl = Math.min(maxPx, r.defl * scale * 3); renderRig(); crackSound(); buzz(120); }
+    const lines = specLines(job, r, d).filter((l) => staticKeys.includes(l.k));
+    const pass = lines.every((l) => l.ok);
+    $("verdict").innerHTML = yielded ? `<span class="bad">YIELDED · permanent set</span>` : sheared ? `<span class="bad">BOLT SHEARED</span>` : pass ? `<span class="ok">STATIC PASS</span>` : `<span class="bad">STATIC FAIL · ${lines.filter((l) => !l.ok).map((l) => l.k === "defl" ? "too soft" : l.k === "ny" ? "too weak" : l.k === "slender" ? "too slender" : "joint").join(", ")}</span>`;
+    $("rigR").textContent = "static · done";
+    tone(pass ? 990 : 220, 0.25, pass ? "triangle" : "square", 0.04);
+    const entry = { j: S.j, d: { ...d }, r, kind: "static", pass, out: yielded ? "yield" : `δ ${r.defl.toFixed(2)} mm · n ${r.ny.toFixed(2)}` };
+    S.tests.push(entry); S.last = { key: key(d), staticPass: pass, entry };
+    renderAll();
+    return { r, pass, lines };
+  }
+
+  async function fatigueTest() {
+    const r = res(), job = S.job;
+    show("p-rig"); $("verdict").textContent = ""; $("rigR").textContent = `fatigue · ${job.hz} Hz`;
+    const cap = job.cycles, fails = r.N < cap, Nend = fails ? Math.max(2, r.N) : cap;
+    const T = reduced ? 600 : fails ? 5200 : 4600, t0 = performance.now();
+    const scale = 20, amp = Math.min(40, r.defl * scale);
+    const mid = (job.Pmax + job.Pmin) / 2 / job.Pmax, half = (job.Pmax - job.Pmin) / 2 / job.Pmax;
+    humOn(job.hz * 3);
+    let broken = false;
+    while (true) {
+      const p = Math.min(1, (performance.now() - t0) / T);
+      const N = Math.pow(10, p * Math.log10(Nend));
+      const ph = Math.sin(performance.now() / 45);
+      const lf = mid + half * ph;
+      const crack = fails && p > 0.78 ? Math.min(1, (p - 0.78) / 0.22) : 0;
+      S.rig = { load: lf, defl: amp * lf, crack, broken: false, scale };
+      renderRig(); setReads(job.Pmax * lf, r.defl * lf, r.sigma * lf, N);
+      if (p >= 1) break; await sleep(16);
+    }
+    humOff();
+    if (fails) {
+      broken = true; S.rig = { load: 0, defl: 0, crack: 1, broken: true, scale }; renderRig(); crackSound(); buzz([60, 40, 160]);
+      setReads(0, 0, 0, r.N);
+      $("verdict").innerHTML = `<span class="bad">CRACKED AT ${fmt(r.N)} CYCLES</span>`;
+    } else {
+      S.rig = { load: 0, defl: 0, crack: 0, broken: false, scale }; renderRig(); setReads(0, 0, 0, cap);
+      $("verdict").innerHTML = r.nf >= 1.2 ? `<span class="ok">RUN-OUT · ${fmtN(cap)} CYCLES</span>` : `<span class="ok">RUN-OUT</span> <span class="dim">· margin ${r.nf.toFixed(2)}</span>`;
+      tone(990, 0.2, "triangle", 0.04); tone(1480, 0.3, "triangle", 0.03, 0.15);
+    }
+    $("rigR").textContent = "fatigue · done";
+    const entry = { j: S.j, d: { ...S.d }, r, kind: "fatigue", pass: !fails && r.nf >= 1.2, out: fails ? `crack @ ${fmtN(r.N)}` : `run-out · nf ${r.nf.toFixed(2)}` };
+    S.tests.push(entry); renderAll();
+    return { r, fails, broken };
+  }
+
+  // ---------- Panels ----------
+  function renderSpec() {
+    const job = S.job, r = res(), lines = specLines(job, r, S.d);
+    const tested = S.last && S.last.key === key(S.d);
+    $("specR").textContent = job.where;
+    $("spec").innerHTML = `<div class="spec"><div class="pn">${job.id} <small>${job.name.toUpperCase()}</small></div>
+      <p style="margin:0;font-size:14px">${job.what}</p>
+      <dl class="kv"><dt>Load at tip</dt><dd>${job.load}</dd><dt>Reach</dt><dd>${job.L} mm from the shoulder</dd><dt>Material</dt><dd>${S.j === 2 ? "your choice" : E.MATERIALS[job.start.mat].name}</dd></dl>
+      <ul class="req">${lines.map((l) => {
+        // Fatigue stays unchecked until the fatigue panel is open: the pad can't compute what it doesn't know yet.
+        const known = l.k === "nf" ? !$("p-fatigue").classList.contains("locked") && (tested || S.j === 2) : tested;
+        const mark = known ? (l.ok ? "✓" : "✗") : "·";
+        return `<li><span class="m ${known ? (l.ok ? "ok" : "bad") : "dim"}">${mark}</span><span>${l.label}</span><span class="v">${known ? l.v : l.k === "nf" && $("p-fatigue").classList.contains("locked") ? "not checked" : ""}</span></li>`;
+      }).join("")}</ul></div>`;
+  }
+  function row(f, sub, val, ok) {
+    const c = ok === undefined ? "" : ok ? `<td class="c g">✓</td>` : `<td class="c x">✗</td>`;
+    return `<tr><td>${f}</td><td class="f">${sub}</td><td class="res ${ok === undefined ? "" : ok ? "g" : "x"}">${val}</td>${c || "<td class='c'></td>"}</tr>`;
+  }
+  function renderCalc() {
+    if ($("p-calc").classList.contains("locked")) return;
+    const d = S.d, job = S.job, r = res(), m = r.mat;
+    const P = Math.max(Math.abs(job.Pmax), Math.abs(job.Pmin));
+    let h = `<h3>Bending at the shoulder</h3><table>
+      ${row("M = P·L", `${fmt(P)} × ${job.L}`, fmt(r.M) + " N·mm")}
+      ${row("I = t·h³/12", `${d.t} × ${d.h}³ / 12`, fmt(r.I) + " mm⁴")}
+      ${row("σ = M·c / I", `${fmt(r.M)} × ${d.h / 2} / ${fmt(r.I)}`, fmt(r.sigma, 1) + " MPa")}
+      ${row("τ = 1.5·V / A", `1.5 × ${fmt(P)} / ${fmt(d.t * d.h)}`, fmt(r.tau, 1) + " MPa")}
+      ${row("σ′ = max(σ, √3·τ)", "von Mises", fmt(r.vm, 1) + " MPa")}
+      ${row("n = Sy / σ′", `${m.Sy} / ${fmt(r.vm, 1)}`, r.ny.toFixed(2), r.ny >= 2)}
+      ${row("δ = P·L³ / 3EI", `${fmt(P)} × ${job.L}³ / (3 × ${fmt(m.E)} × ${fmt(r.I)})`, r.defl.toFixed(3) + " mm", job.defl ? r.defl <= job.defl : undefined)}
+      </table>`;
+    if (S.j > 0) {
+      h += `<h3>Bolts · eccentric shear</h3><table>
+        ${row("F′ = P / n", `${fmt(P)} / ${d.nb}`, fmt(r.bg.primary) + " N")}
+        ${row("F″ = P·e·r / Σr²", `e = ${job.L} + ${E.TAB / 2} mm`, fmt(r.bg.secondary) + " N")}
+        ${row("F = F′ + F″", "end bolt", fmt(r.bg.Fmax) + " N")}
+        ${row("τ = F / A", `${fmt(r.bg.Fmax)} / ${fmt(r.As, 1)}  (${d.bolt} shank)`, fmt(r.tauB, 1) + " MPa")}
+        ${row("n = 0.577·Sy / τ", `0.577 × ${E.BOLT_SY} / ${fmt(r.tauB, 1)}`, r.nShear.toFixed(2), r.nShear >= 2)}
+        ${row("σb = F / (d·t)", `${fmt(r.bg.Fmax)} / (${E.BOLTS[d.bolt].d} × ${d.t})`, fmt(r.sigBr, 1) + " MPa")}
+        ${row("n = Sy / σb", `${Math.min(m.Sy, E.BOLT_SY)} / ${fmt(r.sigBr, 1)}`, r.nBear.toFixed(2), r.nBear >= 2)}
+        </table><p class="note">The arm levers on the bolts: the end bolt carries ${(r.bg.Fmax / P).toFixed(1)}× the tip load.</p>`;
+    }
+    if (!$("p-fatigue").classList.contains("locked")) {
+      const fm = r.fm;
+      h += `<h3>Fatigue at the fillet</h3><table>
+        ${row("Kt", `Roark 6-1 · r ${d.r}, D/d ${(r.D / d.h).toFixed(2)}`, r.Kt.toFixed(2))}
+        ${row("q", m.kind === "al" ? `Peterson, a = 0.635 mm` : `Neuber, √a(Sut)`, r.q.toFixed(2))}
+        ${row("Kf = 1 + q(Kt − 1)", "", r.Kf.toFixed(2))}
+        ${row("ka = 4.51·Sut^−0.265", "machined", fm.ka.toFixed(3))}
+        ${row("kb = 1.24·de^−0.107", `de = 0.808√(h·t) = ${E.deRect(d.h, d.t).toFixed(1)}`, fm.kb.toFixed(3))}
+        ${row("ke", "90 % reliability", fm.ke.toFixed(3))}
+        ${m.kind === "al" ? row("Sf(10⁸)", `ka·kb·ke·96.5 → line to 10⁸`, fmt(r.Sref, 1) + " MPa") : row("Se = ka·kb·ke·0.5·Sut", `… × ${0.5 * m.Sut}`, fmt(r.Sref, 1) + " MPa")}
+        ${row("σa = Kf·Δσ/2", `${r.Kf.toFixed(2)} × ${fmt((r.sMax - r.sMin) / 2, 1)}`, fmt(r.sa, 1) + " MPa")}
+        ${row("σm = Kf·σmean", `${r.Kf.toFixed(2)} × ${fmt((r.sMax + r.sMin) / 2, 1)}`, fmt(r.sm, 1) + " MPa")}
+        ${row("1/n = σa/S + σm/Sut", "modified Goodman", r.nf.toFixed(2), r.nf >= 1.2)}
+        ${row("N = (σrev / a)^(1/b)", `σrev = ${fmt(r.srev, 1)}`, r.N === Infinity ? "∞" : fmt(r.N) + " cyc")}
+        </table>`;
+    }
+    $("pad").innerHTML = h;
+  }
+
+  function renderFatigue() {
+    if ($("p-fatigue").classList.contains("locked")) return;
+    const r = res(), fm = r.fm, m = r.mat, job = S.job;
+    // S-N chart, log-log.
+    const W = 320, H = 170, l = 38, rt = 10, tp = 10, bt = 24;
+    const Nlo = 3, Nhi = 9;
+    const Slo = Math.log10(Math.max(20, Math.min(r.Sref * 0.45, (isFinite(r.srev) ? r.srev : m.Sut) * 0.8))), Shi = Math.log10(m.Sut * 1.05);
+    const X = (lgN) => l + (lgN - Nlo) / (Nhi - Nlo) * (W - l - rt);
+    const Y = (S) => tp + (Shi - Math.log10(S)) / (Shi - Slo) * (H - tp - bt);
+    let path = "";
+    for (let i = 0; i <= 60; i++) { const lg = Nlo + (Nhi - Nlo) * i / 60; const Sv = fm.Sf(Math.pow(10, lg)); path += (i ? " L" : "M") + X(lg).toFixed(1) + "," + Y(Math.max(Sv, Math.pow(10, Slo))).toFixed(1); }
+    const lgN = r.N === Infinity ? Nhi : Math.max(Nlo, Math.log10(r.N));
+    const sP = Math.max(Math.pow(10, Slo), Math.min(r.srev, m.Sut * 1.04));
+    const fails = r.N < job.cycles;
+    const ticksS = [50, 100, 200, 300, 500, 1000].filter((s) => Math.log10(s) >= Slo && Math.log10(s) <= Shi);
+    const sn = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="S-N curve">
+      <rect x="${l}" y="${tp}" width="${W - l - rt}" height="${H - tp - bt}" fill="#0e131a" stroke="#243040"/>
+      ${[3, 4, 5, 6, 7, 8, 9].map((k) => `<line x1="${X(k)}" y1="${tp}" x2="${X(k)}" y2="${H - bt}" stroke="#1b2430"/><text x="${X(k)}" y="${H - bt + 11}" text-anchor="middle">10${["³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"][k - 3]}</text>`).join("")}
+      ${ticksS.map((s) => `<line x1="${l}" y1="${Y(s)}" x2="${W - rt}" y2="${Y(s)}" stroke="#1b2430"/><text x="${l - 4}" y="${Y(s) + 3}" text-anchor="end">${s}</text>`).join("")}
+      <line x1="${X(Math.log10(job.cycles))}" y1="${tp}" x2="${X(Math.log10(job.cycles))}" y2="${H - bt}" stroke="#ffd27a" stroke-dasharray="3 3"/>
+      <text class="lbl" x="${X(Math.log10(job.cycles)) - 3}" y="${tp + 10}" text-anchor="end" style="fill:#ffd27a">required</text>
+      <path d="${path}" fill="none" stroke="#8fd0ff" stroke-width="1.6"/>
+      ${fm.Se ? `<text x="${X(8.9)}" y="${Y(fm.Se) - 4}" text-anchor="end" style="fill:#8fd0ff">Se ${fmt(fm.Se)}</text>` : `<text x="${X(8.9)}" y="${Y(fm.Sf(1e9)) - 4}" text-anchor="end" style="fill:#8fd0ff">no endurance limit</text>`}
+      <line x1="${l}" y1="${Y(sP)}" x2="${X(lgN)}" y2="${Y(sP)}" stroke="${fails ? "#ff5a52" : "#4fd18b"}" stroke-dasharray="2 2"/>
+      <circle cx="${X(lgN)}" cy="${Y(sP)}" r="4.5" fill="${fails ? "#ff5a52" : "#4fd18b"}"/>
+      <text class="lbl" x="${l + 4}" y="${Y(sP) - 4}">your fillet ${isFinite(r.srev) ? fmt(r.srev) + " MPa" : "beyond Sut"}</text>
+      <text x="${(l + W) / 2}" y="${H - 2}" text-anchor="middle">cycles to failure</text>
+      <text x="10" y="${(H) / 2}" transform="rotate(-90 10 ${H / 2})" text-anchor="middle">stress MPa</text>
+    </svg>`;
+    // Goodman diagram.
+    const gW = 320, gH = 150, gl = 38, gb = 24, gt = 10;
+    const Sref = r.Sref, ymax = Math.max(Sref * 1.25, r.sa * 1.1), xmax = m.Sut;
+    const gx = (v) => gl + v / xmax * (gW - gl - 10), gy = (v) => gt + (1 - v / ymax) * (gH - gt - gb);
+    const ok = r.nf >= 1.2;
+    const gd = `<svg class="chart" viewBox="0 0 ${gW} ${gH}" role="img" aria-label="Goodman diagram">
+      <rect x="${gl}" y="${gt}" width="${gW - gl - 10}" height="${gH - gt - gb}" fill="#0e131a" stroke="#243040"/>
+      <path d="M${gx(0)},${gy(Sref)} L${gx(m.Sut)},${gy(0)} L${gx(0)},${gy(0)} Z" fill="rgba(79,209,139,.10)"/>
+      <path d="M${gx(0)},${gy(Sref / 1.2)} L${gx(m.Sut / 1.2)},${gy(0)}" stroke="#ffd27a" stroke-dasharray="3 3" fill="none"/>
+      <line x1="${gx(0)}" y1="${gy(Sref)}" x2="${gx(m.Sut)}" y2="${gy(0)}" stroke="#8fd0ff" stroke-width="1.6"/>
+      <circle cx="${gx(Math.max(0, r.sm))}" cy="${gy(Math.min(ymax, r.sa))}" r="4.5" fill="${ok ? "#4fd18b" : "#ff5a52"}"/>
+      <text x="${gx(0) + 4}" y="${gy(Sref) - 4}" style="fill:#8fd0ff">${m.kind === "al" ? "Sf" : "Se"} ${fmt(Sref)}</text>
+      <text x="${gx(m.Sut) - 2}" y="${gy(0) - 4}" text-anchor="end" style="fill:#8fd0ff">Sut ${m.Sut}</text>
+      <text x="${(gW + gl) / 2}" y="${gH - 6}" text-anchor="middle">mean stress σm (MPa)</text>
+      <text x="10" y="${gH / 2}" transform="rotate(-90 10 ${gH / 2})" text-anchor="middle">σa</text>
+      <text class="lbl" x="${gx(Math.max(0, r.sm)) + 7}" y="${gy(Math.min(ymax, r.sa)) + 3}">you · n ${r.nf.toFixed(2)}</text>
+    </svg>`;
+    $("fatigue").innerHTML = `${sn}<div class="src">S–N line from 0.9·Sut at 10³ cycles to ${m.kind === "al" ? "the corrected 5×10⁸ fatigue strength (aluminium never levels off)" : "the corrected endurance limit Se at 10⁶"}. The point is your fillet's equivalent fully reversed stress.</div>${gd}<div class="src">Goodman line: stay under the blue line for infinite life; under the dashed line for a factor of safety of 1.2.</div>`;
+  }
+
+  function renderCat() {
+    if ($("p-cat").classList.contains("locked")) return;
+    const free = S.j === 2;
+    $("cat").innerHTML = `<div class="cat">${Object.entries(E.MATERIALS).map(([k, m]) => `<button type="button" class="mat ${S.d.mat === k ? "sel" : ""}" data-m="${k}" ${free ? "" : "disabled"}>
+      <span class="nm">${m.name}</span><span class="pr">Sy ${m.Sy} · Sut ${m.Sut} MPa<br>E ${fmt(m.E / 1000, 1)} GPa · ρ ${m.rho.toFixed(2)} g/cm³<br>$${m.usdPerKg.toFixed(2)}/kg + $${m.cut} cut</span><span class="src">${m.src}</span></button>`).join("")}</div>
+      <div class="src">Bolts: ISO 898-1 class 8.8 (Sy ${E.BOLT_SY} MPa, Shigley Table 8-11), shoulder in the shear plane. ${B_SIZES.map((b) => `${b} $${E.BOLTS[b].usd.toFixed(2)}`).join(" · ")}.${free ? "" : " Material is fixed for this job."}</div>`;
+  }
+  $("cat").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-m]"); if (!b || b.disabled) return;
+    audio(); click(); S.d.mat = b.dataset.m; S.rig = { defl: 0, crack: 0, broken: false }; $("verdict").textContent = ""; renderAll();
+  });
+
+  function renderLog() {
+    if ($("p-log").classList.contains("locked")) return;
+    const rows = S.tests.filter((t) => t.j === S.j);
+    $("log").innerHTML = rows.length ? `<table class="log"><thead><tr><th>#</th><th>Design</th><th>Mass</th><th>Result</th></tr></thead><tbody>${rows.map((t, i) => `<tr><td>${i + 1}</td><td>${t.d.mat.split("-")[0]} t${t.d.t} h${t.d.h} r${t.d.r}${S.j ? ` ${t.d.nb}×${t.d.bolt}` : ""}</td><td>${fmt(t.r.mass)} g</td><td class="${t.pass ? "ok" : "bad"}">${t.kind === "fatigue" ? "◷ " : ""}${t.out}</td></tr>`).join("")}</tbody></table>` : `<span class="dim">No tests yet for this job.</span>`;
+  }
+
+  function renderAll() {
+    renderSpec(); renderDrawing(); renderRig(); renderCalc(); renderFatigue(); renderCat(); renderLog();
+    $("jobTag").textContent = `Job ${S.j + 1} of 3 · ${S.job.id}`;
+    if (actSpec) renderActs();
+  }
+
+  // ---------- Sheets ----------
+  function sheet(html, button = "Continue") {
+    $("sheetCard").innerHTML = html + `<button type="button" class="act primary" id="sheetGo">${button}</button>`;
+    $("sheet").hidden = false; $("sheet").scrollTop = 0;
+    return new Promise((r) => { $("sheetGo").onclick = () => { audio(); click(); $("sheet").hidden = true; r(); }; });
+  }
+
+  function bestDesign(job, filter, score) {
+    let best = null;
+    for (const mat of Object.keys(E.MATERIALS)) for (const t of T_STOCK) for (let h = 10; h <= 80; h += 2) for (const r of R_STOCK) for (const nb of [2, 3]) for (const bolt of B_SIZES) {
+      const d = { mat, t, h, r, nb, bolt }; if (!filter(d)) continue;
+      const x = E.evaluate(d, job); if (!specLines(job, x, d).every((l) => l.ok)) continue;
+      const s = score(x); if (!best || s < best.s) best = { d, x, s };
+    }
+    return best;
+  }
+
+  function setJob(i) {
+    S.j = i; S.job = JOBS[i]; S.d = { ...JOBS[i].start }; S.last = null; S.hotView = false;
+    S.rig = { defl: 0, crack: 0, broken: false }; $("verdict").textContent = ""; $("rigR").textContent = "idle"; setReads(0, 0, 0, 0);
+    sys(`JOB ${JOBS[i].id} · ${JOBS[i].name.toUpperCase()} opened`);
+    renderAll();
+  }
+  const testedPass = () => S.last && S.last.key === key(S.d) && S.last.staticPass;
+  const B_TEST = { k: "test", label: "Run static test", cls: "primary" };
+
+  // ---------- The shift ----------
+  async function job1() {
+    setJob(0); setCtl([], false);
+    await say("Morning. I'm Rosa. I sign off every part that leaves this desk, so for now I'm signing off yours.");
+    await say("First job's small. An inspection camera, <b>600 N</b> with its mount, hangs off an aluminium arm <b>200 mm</b> out from the frame. Ewan drew it 10 mm thick and 20 deep. Nothing gets cut until it's been on the rig.");
+    await act("Put Ewan's arm on the rig and load it.", [B_TEST]);
+    let t = await staticTest();
+    await say(`It sagged <b>${t.r.defl.toFixed(2)} mm</b>. The job sheet allows 0.5. That camera would nod every time the line starts.`);
+    unlock("p-calc", "CALC PAD");
+    await say("I've opened your calc pad. Same test, worked by hand: the moment at the shoulder, the stress, the sag.");
+    await say("You can double the metal. There are two ways to spend it: <b>twice as thick</b>, or <b>twice as deep</b>. Which would you bet on?");
+    const first = await act("Pick one way to double the metal.", [
+      { k: "t", label: "Twice as thick · t 20", cls: "choice", you: "Twice as thick." },
+      { k: "h", label: "Twice as deep · h 40", cls: "choice", you: "Twice as deep." }]);
+    const applyD = (k) => { S.d.t = k === "t" ? 20 : 10; S.d.h = k === "h" ? 40 : 20; renderAll(); renderCtls([k]); };
+    applyD(first); unlock("p-log", "TEST LOG");
+    await act("Test it.", [B_TEST]);
+    const a = await staticTest();
+    await say(first === "t" ? `Half the sag: ${a.r.defl.toFixed(2)} mm. Still not 0.5. Now try the other way: the same extra metal in the arm.` : `${a.r.defl.toFixed(2)} mm. That passes. Humour me and try the other way too: the same extra metal in the arm.`);
+    const second = first === "t" ? "h" : "t";
+    applyD(second);
+    await act("Test the other way.", [B_TEST]);
+    const b = await staticTest();
+    const thick = first === "t" ? a.r : b.r, deep = first === "t" ? b.r : a.r;
+    await say(`The arm got the same extra metal both times. Thicker: <b>${thick.defl.toFixed(2)} mm</b>. Deeper: <b>${deep.defl.toFixed(2)} mm</b>. One is ${(thick.defl / deep.defl).toFixed(0)}× stiffer than the other. Hold on to that.`);
+    const best = bestDesign(JOBS[0], (d) => d.mat === "6061-T6" && d.r === 6 && d.nb === 2 && d.bolt === "M8", (x) => x.mass);
+    S.best1 = best;
+    await say(`Now it's yours. Make it as <b>light</b> as you can and still pass. One shop rule: depth no more than 10× thickness, or a tall thin arm twists out sideways under load.`);
+    setCtl(["h", "t"]);
+    while (true) {
+      const k = await act(() => testedPass() ? `Passes at ${fmt(res().mass)} g. Go lighter, or ship it.` : "Change depth and thickness to make it lighter, then test. Ship once it passes.",
+        [B_TEST, { k: "ship", label: "Ship it", cls: "ship", enabled: testedPass }]);
+      if (k === "test") { const x = await staticTest(); if (!x.pass) { const f = x.lines.find((l) => !l.ok); quiet(`Fails: ${f.label.toLowerCase()} (${f.v}).`); } else quiet(`Passes at ${fmt(x.r.mass)} g.`); continue; }
+      break;
+    }
+    setCtl([], false);
+    const mine = res();
+    sys(`${JOBS[0].id} shipped · ${fmt(mine.mass)} g`);
+    await say(`Shipped at ${fmt(mine.mass)} g. ${mine.mass <= best.x.mass + 1 ? "That's as light as I could get it." : `My best was ${fmt(best.x.mass)} g (t ${best.d.t}, h ${best.d.h}). Good enough.`}`, 400);
+    await sheet(`<span class="eyebrow">Debrief · MB-1</span><h2>Second moment of area</h2>
+      <div class="formula">I = b · h³ / 12</div>
+      <p>You doubled the metal twice. Doubling the thickness doubled I and halved the sag. Doubling the depth multiplied I by eight. Depth counts <b>cubed</b>, because metal far from the middle of the section does almost all the work in bending.</p>
+      <div class="facts"><div class="fact"><span class="k">Twice as thick</span><span class="v">${thick.defl.toFixed(2)} mm</span></div><div class="fact"><span class="k">Twice as deep</span><span class="v">${deep.defl.toFixed(2)} mm</span></div><div class="fact"><span class="k">Your arm</span><span class="v">${fmt(mine.mass)} g</span></div><div class="fact"><span class="k">Rosa's best</span><span class="v">${fmt(best.x.mass)} g</span></div></div>
+      <p class="dim" style="font-size:14px">It's why beams are I-shaped and shelves are stiffer on edge. The limit is stability: too tall and thin and the arm buckles sideways, hence the shop rule.</p>
+      <div class="terms"><span class="term">second moment of area</span><span class="term">bending stiffness EI</span><span class="term">δ = PL³/3EI</span><span class="term">lateral buckling</span></div>`, "Next job");
+  }
+
+  async function job2() {
+    setJob(1); setCtl([], false);
+    unlock("p-cat", "CATALOGUE");
+    await say("Next one's on <b>Shaker 2</b> in the test lab. This arm carries the shaker's push rod: 0 to <b>1,200 N</b>, twenty times a second, all shift. Steel this time, 1018 cold-drawn.");
+    await say("The tab bolts to the frame with two M8s. Your pad checks them now too. The arm levers on the bolts, so they carry far more than 1,200 N.");
+    await say("Plate is 10 mm. Every gram is load on the shaker table, so find the <b>lightest depth</b> that passes the static check.");
+    setCtl(["h"]);
+    let hmin = 10; while (E.evaluate({ ...S.d, h: hmin }, S.job).ny < 2) hmin += 2;
+    while (true) {
+      const k = await act(() => testedPass() ? (S.d.h > hmin + 2 ? "Passes, but heavier than it needs to be. Trim the depth." : "Static passes. Ship it to the shaker.") : "Set the depth so the static factor is at least 2, then test.",
+        [B_TEST, { k: "ship", label: "Ship to Shaker 2", cls: "ship", enabled: () => testedPass() && S.d.h <= hmin + 2 }]);
+      if (k === "test") { const x = await staticTest(); quiet(x.pass ? (S.d.h > hmin + 2 ? "Passes. You can go lighter." : `Static factor ${x.r.ny.toFixed(2)}. Bolts ${x.r.nShear.toFixed(1)}.`) : `Static factor ${x.r.ny.toFixed(2)}. Needs 2.0.`); continue; }
+      break;
+    }
+    setCtl([], false);
+    const shipped = res();
+    await say(`Static factor ${shipped.ny.toFixed(2)}, bolts fine. It's on the shaker. Let's watch it run.`, 300);
+    const f = await fatigueTest();
+    const minutes = Math.max(1, Math.round(f.r.N / S.job.hz / 60));
+    await say(`It let go after <b>${fmt(f.r.N)} cycles</b>. ${minutes} minute${minutes === 1 ? "" : "s"} on the shaker.`);
+    await say(`Your pad says ${fmt(f.r.sigma)} MPa at the root. That's under half of yield. So what broke it? Look where it cracked.`);
+    S.rig.pulse = true; renderRig(); show("p-rig");
+    await new Promise((resolve) => { crackTapResolve = resolve; act("Tap the crack on the rig.", [{ k: "look", label: "Look at the crack", cls: "primary" }]).then(() => { if (crackTapResolve) { crackTapResolve = null; resolve(); } }); });
+    if (actResolve) { actResolve = null; actSpec = null; renderActs(); }
+    S.rig.pulse = false; S.hotView = true; renderRig();
+    await say(`Right in the corner of the shoulder. Ewan's drawing left it at <b>R0.6</b>, the CAD default. The load has to turn that corner, and it crowds there: <b>${f.r.Kt.toFixed(1)}×</b> what your pad says.`);
+    unlock("p-fatigue", "FATIGUE");
+    await say(`And steel under a repeated load never gets its full strength. After surface finish and size, this 1018 can take about <b>${fmt(f.r.Sref)} MPa</b> forever, not 370. Your corner was seeing ${fmt(f.r.sa)} alternating on top of a mean. The fatigue panel has both charts.`);
+    await say("Fix it any way you like. It has to run <b>10 million cycles</b> with a fatigue factor of 1.2 or better.");
+    S.sharpMass = shipped.mass;
+    setCtl(["h", "r"]);
+    let final;
+    while (true) {
+      const k = await act(() => "Change depth or fillet radius. Test the static if you like, then ship it to the shaker again.",
+        [B_TEST, { k: "ship", label: "Ship to Shaker 2", cls: "ship" }]);
+      if (k === "test") { await staticTest(); continue; }
+      const st = await staticTest();
+      if (!st.pass) { quiet("Fails the static check first. Fix that before it goes on the shaker."); continue; }
+      const ft = await fatigueTest();
+      if (ft.fails) { quiet(`Cracked at ${fmt(ft.r.N)} cycles. Fatigue factor ${ft.r.nf.toFixed(2)}.`); continue; }
+      if (ft.r.nf < 1.2) { quiet(`It ran out, but a fatigue factor of ${ft.r.nf.toFixed(2)} is too thin. The job sheet says 1.2.`); continue; }
+      final = ft.r; break;
+    }
+    setCtl([], false);
+    const sharpFix = bestDesign(S.job, (d) => d.mat === "1018-CD" && d.t === 10 && d.r === 0.6 && d.nb === 2 && d.bolt === "M8", (x) => x.mass);
+    const roundFix = bestDesign(S.job, (d) => d.mat === "1018-CD" && d.t === 10 && d.nb === 2 && d.bolt === "M8", (x) => x.mass);
+    const added = final.mass - S.sharpMass;
+    await say(added <= 1 ? "Ran out clean, and it weighs exactly what the one that cracked did. That fix cost nothing." : `Ran out clean. It's ${fmt(added)} g heavier than the one that cracked.`, 400);
+    await sheet(`<span class="eyebrow">Debrief · MB-2</span><h2>Strong enough isn't the same as lasts</h2>
+      <div class="formula">Kf = 1 + q (Kt − 1)</div>
+      <p>The arm passed its static check and still broke, for two reasons. A load repeated millions of times fails steel at a much lower stress than a single pull: the <b>endurance limit</b>, here ${fmt(f.r.Sref)} MPa, less than half this steel's 370 MPa yield once surface finish, size and reliability are counted (the Marin factors). And the crack starts wherever stress <b>concentrates</b>. A sharp inside corner multiplied the root stress by ${E.ktShoulderBending(E.SHOULDER, 0.6, shipped.D).toFixed(1)}.</p>
+      <div class="facts"><div class="fact"><span class="k">R0.6 corner</span><span class="v">${fmt(f.r.N)} cycles</span></div><div class="fact"><span class="k">Your fix</span><span class="v">h ${final ? S.d.h : ""} · R${S.d.r}</span></div><div class="fact"><span class="k">Fix with depth alone</span><span class="v">${sharpFix ? fmt(sharpFix.x.mass) + " g" : "n/a"}</span></div><div class="fact"><span class="k">Fix with a fillet</span><span class="v">${fmt(roundFix.x.mass)} g</span></div></div>
+      <p>${added <= 1 ? "You fixed it with geometry, not metal." : `A generous fillet would have fixed it for ${fmt(Math.max(0, roundFix.x.mass - S.sharpMass))} g extra; you added ${fmt(added)} g.`} Rounding an inside corner is the cheapest strength in mechanical design. The <b>Goodman line</b> is how you account for the mean load on top of the swing.</p>
+      <div class="terms"><span class="term">stress concentration Kt</span><span class="term">notch sensitivity q</span><span class="term">endurance limit Se</span><span class="term">Marin factors</span><span class="term">S–N curve</span><span class="term">Goodman line</span></div>`, "Next job");
+  }
+
+  async function job3() {
+    setJob(2); setCtl([], false);
+    await say("Last one, and it's a check ride: I won't help. <b>Press-feed arm</b>. 200 to 1,600 N, 180 mm out, a hundred million strokes over its life.");
+    await say("Everything's open: material, plate, depth, fillet, bolts. Pass every line on the job sheet. <b>Cheapest part wins.</b>", 400);
+    setCtl(["h", "t", "r", "bolt", "nb"]);
+    renderCat();
+    quiet("Rosa is watching. No hints on a check ride.");
+    const best = bestDesign(S.job, () => true, (x) => x.cost);
+    while (true) {
+      const k = await act("Design the arm. Test as often as you like, then ship it.", [B_TEST, { k: "ship", label: "Ship for sign-off", cls: "ship" }]);
+      if (k === "test") { await staticTest(); continue; }
+      S.attempts++;
+      const st = await staticTest();
+      if (!st.pass) { const fl = st.lines.find((l) => !l.ok); quiet(`Rejected at inspection: ${fl.label.toLowerCase()} (${fl.v}).`); continue; }
+      const ft = await fatigueTest();
+      const lines = specLines(S.job, ft.r, S.d);
+      if (ft.fails || !lines.every((l) => l.ok)) { quiet(ft.fails ? `Cracked at ${fmt(ft.r.N)} cycles.` : `Rejected: fatigue factor ${ft.r.nf.toFixed(2)}, needs 1.2.`); continue; }
+      const r = ft.r;
+      setCtl([], false);
+      await say(`Signed. $${r.cost.toFixed(2)} a part.${r.cost <= best.x.cost + 0.01 ? " That's the cheapest I could find too." : ""}`, 300);
+      await sheet(`<span class="eyebrow">Check ride · MB-3 · signed off</span><h1>You're on the desk.</h1>
+        <ul class="req" style="font-size:14px">${lines.map((l) => `<li><span class="m ok">✓</span><span>${l.label}</span><span class="v">${l.v}</span></li>`).join("")}</ul>
+        <div class="facts"><div class="fact"><span class="k">Your part</span><span class="v">$${r.cost.toFixed(2)}</span></div><div class="fact"><span class="k">Rosa's best</span><span class="v">$${best.x.cost.toFixed(2)}</span></div><div class="fact"><span class="k">Material</span><span class="v">${S.d.mat}</span></div><div class="fact"><span class="k">Ship attempts</span><span class="v">${S.attempts}</span></div></div>
+        <p class="dim" style="font-size:14px">Rosa's part: ${E.MATERIALS[best.d.mat].name}, t ${best.d.t}, h ${best.d.h}, R${best.d.r}, ${best.d.nb}× ${best.d.bolt}. ${best.d.mat === "6061-T6" ? "Aluminium has no endurance limit, so it only works because the life is finite and known: it is sized to 10⁸ cycles." : ""} The strongest steel in the catalogue is rarely the cheapest answer: its notch sensitivity is higher and its surface factor lower.</p>
+        <div class="terms"><span class="term">I = bh³/12</span><span class="term">von Mises</span><span class="term">eccentric bolt shear</span><span class="term">bearing</span><span class="term">Kt, q, Kf</span><span class="term">endurance limit</span><span class="term">Goodman</span></div>`, "Start a new shift");
+      return;
+    }
+  }
+
+  async function intro() {
+    renderAll(); measureBar();
+    await sheet(`<span class="eyebrow">Ostrander Machine Works · design office</span><h1>Bracket Desk</h1>
+      <p>You're the new design engineer. Three brackets are waiting. You size each one, the test rig loads it, and real beam, stress and fatigue equations decide whether it holds, sags or cracks.</p>
+      <p class="dim">Rosa Castellanos, the senior engineer, checks your work. The bar at the top always says what to do next. Sound helps; it plays after your first tap.</p>`, "Start the shift");
+  }
+
+  async function shift() {
+    await intro();
+    await job1(); await job2(); await job3();
+    location.reload();
+  }
+  shift();
+})();
+</script>
+
+</body></html>

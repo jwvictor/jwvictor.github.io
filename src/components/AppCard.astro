@@ -1,0 +1,57 @@
+---
+// One app, in its own soft tint. Equal weight with the others: same size, same parts.
+import type { App } from '../data/showcase';
+interface Props { app: App }
+const { app } = Astro.props;
+---
+<article class="app" id={app.slug} style={`--tint:${app.tint};--deep:${app.deep}`}>
+  <header class="a-head">
+    <img class="app-icon" src={app.icon} alt="" width="64" height="64" />
+    <div>
+      <span class="a-love">{app.love}</span>
+      <h2>{app.name}</h2>
+    </div>
+  </header>
+  <p class="a-line">{app.line}</p>
+  <p class="a-meta">
+    <span class="pill white">{app.status}</span>
+    <a class="btn" href={app.url}>{app.domain} <span class="arr">↗</span></a>
+  </p>
+  {app.shot && (
+    <figure class="a-shot">
+      <img src={app.shot.src} alt={app.shot.alt} width={app.shot.w} height={app.shot.h} loading="lazy" />
+    </figure>
+  )}
+</article>
+
+<style>
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(1.2rem, 3vw, 1.6rem);
+    border-radius: var(--r-xl);
+    background: var(--tint);
+    overflow: hidden;
+    scroll-margin-top: 5rem;
+  }
+  .a-head { display: flex; align-items: center; gap: 0.9rem; }
+  .a-head .app-icon { width: 60px; height: 60px; flex: none; transition: transform 0.6s var(--bounce); }
+  .app:hover .a-head .app-icon { transform: rotate(-6deg) scale(1.05); }
+  .a-love { display: block; font-size: 0.85rem; font-weight: 700; color: var(--deep); }
+  h2 { margin: 0.1rem 0 0; font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem); font-weight: 750; letter-spacing: -0.04em; }
+  .a-line { margin: 1rem 0 0; font-size: 1.02rem; line-height: 1.5; }
+  .a-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1.1rem 0 0; }
+  .a-shot {
+    margin: 1.4rem auto 0;
+    margin-bottom: calc(-1 * clamp(1.2rem, 3vw, 1.6rem) - 40px);
+    width: min(78%, 250px);
+    padding: 7px;
+    border-radius: 34px 34px 0 0;
+    background: var(--surf);
+    box-shadow: var(--lift);
+    transition: transform 0.8s var(--spring);
+  }
+  .app:hover .a-shot { transform: translateY(-10px); }
+  .a-shot img { display: block; width: 100%; height: auto; border-radius: 27px 27px 0 0; aspect-ratio: 9 / 15; object-fit: cover; object-position: top; }
+</style>

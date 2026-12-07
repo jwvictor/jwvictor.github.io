@@ -1,0 +1,214 @@
+@import '@fontsource-variable/figtree/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
+/* ---------- Soft blocks, mono plus one ----------
+   Near-white ground, greys and black ink. Cobalt is the only colour the site
+   owns. An app's own tint appears only where that app is the subject.
+   Things are soft rounded blocks that lift a little when you reach for them. */
+:root {
+  --bg: #f5f5f3;
+  --surf: #ffffff;
+  --grey-1: #ececea;
+  --grey-2: #e2e2df;
+  --grey-3: #d4d4d0;
+  --ink: #121212;
+  --ink-2: #555555;
+  --ink-3: #6b6b6b;
+  --line: rgb(0 0 0 / 0.08);
+  --line-2: rgb(0 0 0 / 0.16);
+  --accent: #2340ff;
+  --accent-ink: #1a2fd6;
+  --accent-tint: #e6eaff;
+  --code-bg: #f0f0ee;
+
+  --sans: 'Figtree Variable', ui-sans-serif, -apple-system, 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --r-xl: 32px;
+  --r-lg: 26px;
+  --r-md: 20px;
+  --r-sm: 14px;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 24px -12px rgb(0 0 0 / 0.22);
+  --lift-hi: 0 2px 4px rgb(0 0 0 / 0.06), 0 24px 44px -18px rgb(0 0 0 / 0.32);
+  --spring: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --bounce: cubic-bezier(0.3, 1.5, 0.55, 1);
+
+  --measure: 38rem;
+  --wide: 74rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--accent); color: #fff; }
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--line-2);
+  transition: text-decoration-color 0.2s, color 0.2s;
+}
+a:hover { text-decoration-color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+img { max-width: 100%; height: auto; }
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Small labels: quiet sans, not mono. Mono is only for things you'd type. */
+.label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink-3); }
+.mono { font-family: var(--mono); font-size: 0.85em; }
+
+/* ---------- Soft blocks ---------- */
+.block { background: var(--surf); border-radius: var(--r-lg); box-shadow: var(--lift); }
+.block.grey { background: var(--grey-1); box-shadow: none; }
+/* Reach for it and it lifts; press and it gives. */
+.lift { transition: transform 0.7s var(--spring), box-shadow 0.7s var(--spring); }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-5px); box-shadow: var(--lift-hi); }
+}
+.lift:active { transform: translateY(-1px) scale(0.985); transition-duration: 0.15s; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  background: var(--grey-1);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.pill.white { background: var(--surf); }
+.pill.cobalt { background: var(--accent-tint); color: var(--accent-ink); }
+.pill.ink { background: var(--ink); color: #fff; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.65em 1.15em;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font: 600 0.92rem/1.1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.5s var(--bounce), background 0.2s;
+}
+.btn:hover { background: var(--accent); }
+.btn:active { transform: scale(0.95); transition-duration: 0.1s; }
+.btn.quiet { background: var(--grey-1); color: var(--ink); }
+.btn.quiet:hover { background: var(--grey-2); }
+.btn .arr { transition: transform 0.5s var(--bounce); }
+.btn:hover .arr { transform: translateX(3px); }
+
+/* An app's real icon gets the app-icon treatment: squircle, light, depth. */
+.app-icon {
+  display: block;
+  border-radius: 23%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1px 2px rgb(0 0 0 / 0.12), 0 10px 20px -8px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- Page header (inner pages) ---------- */
+.page-head { padding-block: clamp(2rem, 7vw, 5rem) clamp(1.5rem, 4vw, 3rem); }
+.page-head .label { display: block; }
+.page-head h1 {
+  margin: 0.6rem 0 0;
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.6rem);
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.page-head h1 em { font-style: normal; color: var(--accent); }
+.page-head .dek {
+  margin: 1.1rem 0 0;
+  max-width: 36rem;
+  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* A section heading: a title and a quiet count. */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: clamp(3rem, 8vw, 5rem) 0 clamp(1rem, 2.5vw, 1.5rem);
+}
+.sec-head h2 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); font-weight: 720; letter-spacing: -0.035em; }
+.sec-head .label { white-space: nowrap; }
+
+/* ---------- Prose ---------- */
+.prose { max-width: var(--measure); }
+.prose > * + * { margin-top: 1.1em; }
+.prose p, .prose ul, .prose ol { margin-block: 0; }
+.prose p + p { margin-top: 1.1em; }
+.prose h1, .prose h2, .prose h3, .prose h4 { font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; margin: 2.2em 0 0.6em; }
+.prose h1 { font-size: 1.6em; }
+.prose h2 { font-size: 1.35em; }
+.prose h3 { font-size: 1.12em; }
+.prose h4 { font-size: 1em; }
+.prose ul, .prose ol { padding-left: 1.3em; margin-top: 1em; }
+.prose li + li { margin-top: 0.35em; }
+.prose li::marker { color: var(--ink-3); }
+.prose blockquote { margin: 1.6em 0; padding: 0.9em 1.2em; border-radius: var(--r-sm); background: var(--grey-1); color: var(--ink-2); }
+.prose img { display: block; margin: 1.6em 0; border-radius: var(--r-sm); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+.prose code { font-family: var(--mono); font-size: 0.82em; background: var(--code-bg); padding: 0.12em 0.4em; border-radius: 6px; }
+.prose pre {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  background: var(--surf) !important;
+  padding: 1rem 1.15rem;
+  border-radius: var(--r-sm);
+  overflow-x: auto;
+  margin: 1.6em 0;
+  box-shadow: var(--lift);
+}
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose table { border-collapse: collapse; font-size: 0.9em; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 0.4em 0.8em 0.4em 0; text-align: left; }
+.astro-code, .astro-code span { color: var(--shiki-light) !important; }
+
+/* ---------- Load-in: a soft spring, staggered ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.9s var(--spring) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift, .btn, .btn .arr { transition: none; }
+}

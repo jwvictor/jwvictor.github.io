@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tweet from '../../components/Tweet.astro';
+import { TAKES, POSTS, shown } from '../../data/showcase';
+import { getPosts, postUrl, postSlug, excerpt, fmtDate } from '../../lib/content';
+const posts = (await getPosts()).filter((p) => POSTS[postSlug(p)]?.show !== false);
+const takes = shown(TAKES);
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+<Base title="Read" description="Takes from X and essays by Jason Victor, on startups, technology, machine learning and math.">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="label">Read</span>
+      <h1>Read what I <em>think.</em></h1>
+      <p class="toc">
+        {takes.length > 0 && <a class="pill white" href="#takes">Takes</a>}
+        <a class="pill white" href="#essays">Essays</a>
+      </p>
+    </header>
+
+    {takes.length > 0 && (
+      <section id="takes">
+        <div class="sec-head"><h2>Takes</h2><span class="label">from X · {takes.length}</span></div>
+        <div class="takes">{takes.map((t) => <Tweet take={t} size="sm" />)}</div>
+      </section>
+    )}
+
+    <section id="essays">
+      <div class="sec-head"><h2>Essays</h2><span class="label">{posts.length} posts</span></div>
+      {years.map((y) => (
+        <div class="year">
+          <h3 class="pill">{y}</h3>
+          <ul>
+            {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => (
+              <li>
+                <a class="post block lift" href={postUrl(p)}>
+                  <span class="t">{p.data.title}</span>
+                  <span class="x">{excerpt(p, 150)}</span>
+                  <time class="label" datetime={p.data.date.toISOString()}>{fmtDate(p.data.date, { month: 'short', day: 'numeric' })}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  </div>
+</Base>
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 0; }
+  .toc a { text-decoration: none; color: var(--ink); padding: 0.5em 1em; }
+  .takes { columns: 3 17rem; column-gap: 0.75rem; }
+  .takes > :global(*) { margin: 0 0 0.75rem; }
+  .year { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+  .year h3 { margin: 0.9rem 0 0; align-self: start; justify-self: start; font-size: 0.85rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .post { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: 1.05rem 1.2rem; border-radius: var(--r-md); text-decoration: none; }
+  .t { grid-column: 1; font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem); line-height: 1.25; letter-spacing: -0.025em; font-weight: 700; transition: color 0.2s; }
+  .post:hover .t { color: var(--accent); }
+  .x { grid-column: 1; margin-top: 0.35rem; color: var(--ink-2); font-size: 0.93rem; line-height: 1.5; }
+  time { grid-column: 2; grid-row: 1; padding-top: 0.3rem; white-space: nowrap; }
+  @media (max-width: 640px) {
+    /* a swipeable row keeps a long list of takes short on a phone */
+    .takes { columns: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 0.6rem; overflow-x: auto; scroll-snap-type: x mandatory; align-items: start; margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter) 1.25rem; scrollbar-width: none; }
+    .takes::-webkit-scrollbar { display: none; }
+    .takes > :global(*) { margin: 0; scroll-snap-align: start; }
+    /* equal-height cards, handle at the foot, so short takes don't leave a gap under the row */
+    .takes { align-items: stretch; }
+    .takes > :global(.tweet) { display: flex; flex-direction: column; }
+    .takes > :global(.tweet) :global(figcaption) { margin-top: auto; padding-top: 0.85rem; }
+    .year { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .year h3 { margin: 0; }
+    .post { grid-template-columns: minmax(0, 1fr); }
+    time { grid-column: 1; grid-row: auto; order: -1; padding: 0 0 0.3rem; }
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+// A real post of Jason's, quoted as posted, as a soft white chip.
+import { SITE } from '../data/site';
+import type { Take } from '../data/showcase';
+interface Props { take: Take; size?: 'sm' | 'md' | 'lg' }
+const { take, size = 'md' } = Astro.props;
+const d = new Date(take.date + 'T12:00:00Z');
+const when = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<figure class:list={['tweet', 'block', 'lift', `t-${size}`]}>
+  <blockquote><p>{take.text}</p></blockquote>
+  <figcaption>
+    <img src="/img/jason-avatar.webp" width="24" height="24" alt="" loading="lazy" />
+    <a href={SITE.x.url}>{SITE.x.handle}</a>
+    <time datetime={take.date}>{when}</time>
+  </figcaption>
+</figure>
+
+<style>
+  .tweet { margin: 0; padding: 1.1rem 1.15rem 1rem; border-radius: var(--r-md); break-inside: avoid; }
+  blockquote { margin: 0; }
+  p { margin: 0; font-size: 1.15rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; }
+  .t-sm p { font-size: 1.02rem; }
+  .t-lg p { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); line-height: 1.08; letter-spacing: -0.04em; font-weight: 720; }
+  figcaption { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.85rem; font-size: 0.8rem; color: var(--ink-3); }
+  figcaption img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+  figcaption a { text-decoration: none; font-weight: 700; color: var(--ink); }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import AppCard from '../../components/AppCard.astro';
+import { SITE } from '../../data/site';
+import { APPS, shown } from '../../data/showcase';
+const apps = shown(APPS);
+---
+<Base title="Apps" description="Credo, Parlez and Cold XVI: one app for each thing Jason Victor loves. The Catholic faith, the French language, rap.">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="label">Apps · Toggle Media</span>
+      <h1>One app for each thing I <em>love.</em></h1>
+      <p class="dek">
+        The Catholic faith, the French language and rap: I didn’t find them in a market report. I picked them because I can’t stop
+        thinking about them. They’re made at <a href={SITE.studio.url}>Toggle Media</a>, my studio.
+      </p>
+    </header>
+    <div class="apps">
+      {apps.map((a, i) => <div class="rise" style={`--i:${i}`}><AppCard app={a} /></div>)}
+    </div>
+  </div>
+</Base>
+<style>
+  .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.9rem; }
+</style>
